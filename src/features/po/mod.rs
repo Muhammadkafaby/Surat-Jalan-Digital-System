@@ -437,7 +437,7 @@ pub async fn edit_page(
     let (raw_nav, raw_crumbs) = crate::features::layout::workspace_context(&user, &format!("/po/{id}/edit"));
     let nav: Vec<edit_view::NavEntry> = raw_nav
         .into_iter()
-        .map(|n| edit_view::NavEntry { name: n.name, href: n.href, active: n.active, icon_svg: n.icon_svg })
+        .map(|n| edit_view::NavEntry { name: n.name, href: n.href, active: n.active })
         .collect();
     let crumbs: Vec<edit_view::Crumb> = raw_crumbs
         .into_iter()

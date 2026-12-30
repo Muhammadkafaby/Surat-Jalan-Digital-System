@@ -636,7 +636,8 @@ textarea:focus-visible {
   line-height: 1.65;
 }
 
-.visually-hidden {
+.visually-hidden,
+.sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
@@ -1498,7 +1499,8 @@ textarea:focus-visible {
   font-size: 0.67rem;
 }
 
-.sidebar-footer > button {
+.sidebar-footer > button,
+.sidebar-footer form button {
   display: flex;
   min-height: 44px;
   width: 100%;
@@ -1514,7 +1516,8 @@ textarea:focus-visible {
   padding: 0 12px;
 }
 
-.sidebar-footer > button:hover {
+.sidebar-footer > button:hover,
+.sidebar-footer form button:hover {
   background: rgb(255 255 255 / 5%);
   color: #fff;
 }

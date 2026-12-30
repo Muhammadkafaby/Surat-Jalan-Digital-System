@@ -19,12 +19,9 @@ const CSS: &str = r#"
 @media(min-width:768px){.brand-form-grid{grid-template-columns:1fr 1fr}}
 "#;
 
-const X_ICON: &str = r#"<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>"#;
-const MENU_ICON: &str = r#"<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>"#;
-const HOME_ICON: &str = r#"<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>"#;
-const CHEVRON_ICON: &str = r#"<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>"#;
-const USER_ICON: &str = r#"<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>"#;
-const LOGOUT_ICON: &str = r#"<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 10 11 16 5"/><line x1="10" x2="21" y1="11" y2="11"/></svg>"#;
+use crate::features::layout::layout_view::{
+    IconChevron, IconHome, IconLogout, IconMenu, IconUser, IconX, NavIcon,
+};
 
 #[derive(Clone)]
 pub struct PoEditData {
@@ -42,7 +39,6 @@ pub struct NavEntry {
     pub name: String,
     pub href: String,
     pub active: bool,
-    pub icon_svg: &'static str,
 }
 
 #[derive(Clone)]
@@ -69,7 +65,7 @@ pub fn PoEditPage(
     view! {
         <div class="application-shell" data-app-shell>
             <button aria-label="Tutup menu navigasi" class="sidebar-backdrop" data-open="false" data-close-sidebar tabindex="-1" type="button">
-                {X_ICON}
+                <IconX />
             </button>
             <aside aria-label="Navigasi utama" class="application-sidebar" data-app-sidebar data-open="false">
                 <div class="sidebar-brand">
@@ -83,7 +79,7 @@ pub fn PoEditPage(
                         </span>
                     </a>
                     <button aria-label="Tutup menu" data-close-sidebar type="button">
-                        {X_ICON}
+                        <IconX />
                     </button>
                 </div>
                 <div class="sidebar-content">
@@ -96,7 +92,7 @@ pub fn PoEditPage(
                             let current = if item.active { Some("page") } else { None };
                             view! {
                                 <a aria-current=current data-active=if item.active { "true" } else { "false" } href=item.href.clone()>
-                                    {item.icon_svg}
+                                    <NavIcon href=item.href.clone() />
                                     <span>{item.name}</span>
                                 </a>
                             }
@@ -110,7 +106,7 @@ pub fn PoEditPage(
                     </div>
                     <form action="/logout" method="post" style="display:contents">
                         <button aria-label="Keluar dari aplikasi" type="submit">
-                            {LOGOUT_ICON}
+                            <IconLogout />
                             <span>"Keluar"</span>
                         </button>
                     </form>
@@ -119,7 +115,7 @@ pub fn PoEditPage(
             <div class="application-workspace" data-app-content>
                 <header class="application-header" data-app-header>
                     <button aria-label="Buka menu navigasi" class="header-menu-button" data-open-sidebar type="button">
-                        {MENU_ICON}
+                        <IconMenu />
                     </button>
                     <div class="header-inner">
                         <div class="header-breadcrumb-wrap">
@@ -128,7 +124,7 @@ pub fn PoEditPage(
                                     <li>
                                         <div class="breadcrumb-home">
                                             <a href="/dashboard" aria-label="Dashboard">
-                                                {HOME_ICON}
+                                                <IconHome />
                                                 <span class="sr-only">"Home"</span>
                                             </a>
                                         </div>
@@ -136,7 +132,7 @@ pub fn PoEditPage(
                                     {breadcrumbs.into_iter().map(|crumb| view! {
                                         <li>
                                             <div class="breadcrumb-item">
-                                                {CHEVRON_ICON}
+                                                <IconChevron />
                                                 {if crumb.is_last {
                                                     view! { <a href=crumb.href.clone() data-current="true" aria-current="page">{crumb.title}</a> }.into_any()
                                                 } else {
@@ -154,7 +150,7 @@ pub fn PoEditPage(
                                 <a href="/settings">{user_name.clone()}</a>
                             </div>
                             <div class="header-avatar" aria-hidden="true">
-                                {USER_ICON}
+                                <IconUser />
                                 <span class="sr-only">{initial}</span>
                             </div>
                         </div>
@@ -246,7 +242,7 @@ mod tests {
     fn render_po_edit_page_with_error_has_fields_alert_and_no_template_syntax() {
         let html = render_po_edit_page(
             "budi".to_string(),
-            vec![NavEntry { name: "Data PO".to_string(), href: "/po".to_string(), active: true, icon_svg: "" }],
+            vec![NavEntry { name: "Data PO".to_string(), href: "/po".to_string(), active: true }],
             vec![Crumb { title: "Data PO".to_string(), href: "/po".to_string(), is_last: false }],
             sample_po(),
             Some("Nomor PO wajib diisi.".to_string()),

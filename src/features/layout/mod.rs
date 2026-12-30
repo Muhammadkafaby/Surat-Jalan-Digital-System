@@ -44,7 +44,6 @@ pub struct NavItemView {
     pub name: String,
     pub href: String,
     pub active: bool,
-    pub icon_svg: &'static str,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -95,7 +94,6 @@ pub fn workspace_context(user: &User, active_path: &str) -> (Vec<NavItemView>, V
                 name: (*name).to_string(),
                 href: (*href).to_string(),
                 active,
-                icon_svg: nav_icon(href),
             }
         })
         .collect();
@@ -115,16 +113,6 @@ pub fn workspace_context(user: &User, active_path: &str) -> (Vec<NavItemView>, V
     (nav_items, breadcrumbs)
 }
 
-fn nav_icon(href: &str) -> &'static str {
-    // Lucide icons from Sidebar.tsx, inline SVG (stroke=currentColor aria-hidden size 19).
-    match href {
-        "/dashboard" => r#"<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg>"#,
-        "/po" => r#"<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="M3.3 7 12 12l8.7-5"/><path d="M12 22V12"/></svg>"#,
-        "/history" => r#"<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>"#,
-        "/recycle-bin" => r#"<svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>"#,
-        _ => "",
-    }
-}
 
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()

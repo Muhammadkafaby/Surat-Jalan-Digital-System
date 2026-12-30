@@ -11,12 +11,104 @@ use leptos::prelude::*;
 
 use super::{CrumbView, NavItemView};
 
-const X_ICON: &str = r#"<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>"#;
-const MENU_ICON: &str = r#"<svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>"#;
-const HOME_ICON: &str = r#"<svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>"#;
-const CHEVRON_ICON: &str = r#"<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>"#;
-const USER_ICON: &str = r#"<svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>"#;
-const LOGOUT_ICON: &str = r#"<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 10 11 16 5"/><line x1="10" x2="21" y1="11" y2="11"/></svg>"#;
+#[component]
+pub fn IconX() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6 6 18"/>
+            <path d="m6 6 12 12"/>
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconMenu() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" x2="20" y1="6" y2="6"/>
+            <line x1="4" x2="20" y1="12" y2="12"/>
+            <line x1="4" x2="20" y1="18" y2="18"/>
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconHome() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+            <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconChevron() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m9 18 6-6-6-6"/>
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconUser() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
+            <circle cx="12" cy="7" r="4"/>
+        </svg>
+    }
+}
+
+#[component]
+pub fn IconLogout() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 10 11 16 5"/>
+            <line x1="10" x2="21" y1="11" y2="11"/>
+        </svg>
+    }
+}
+
+/// Sidebar nav icon (Lucide icons from Sidebar.tsx), keyed by href.
+/// Rendered as real SVG nodes — never interpolate markup strings as text.
+#[component]
+pub fn NavIcon(href: String) -> impl IntoView {
+    match href.as_str() {
+        "/dashboard" => view! {
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="9" x="3" y="3" rx="1"/>
+                <rect width="7" height="5" x="14" y="3" rx="1"/>
+                <rect width="7" height="9" x="14" y="12" rx="1"/>
+                <rect width="7" height="5" x="3" y="16" rx="1"/>
+            </svg>
+        }.into_any(),
+        "/po" => view! {
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                <path d="M3.3 7 12 12l8.7-5"/>
+                <path d="M12 22V12"/>
+            </svg>
+        }.into_any(),
+        "/history" => view! {
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                <path d="M3 3v5h5"/>
+                <path d="M12 7v5l4 2"/>
+            </svg>
+        }.into_any(),
+        "/recycle-bin" => view! {
+            <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                <path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+            </svg>
+        }.into_any(),
+        _ => ().into_any(),
+    }
+}
 
 /// Sidebar toggle script, verbatim from `templates/dashboard/index.html`
 /// `{% block scripts %}` (batch-2 pages previously carried it per-template).
@@ -71,7 +163,7 @@ pub fn render_workspace_page(
         view! {
             <div class="application-shell" data-app-shell>
                 <button aria-label="Tutup menu navigasi" class="sidebar-backdrop" data-open="false" data-close-sidebar tabindex="-1" type="button">
-                    {X_ICON}
+                    <IconX />
                 </button>
                 <aside aria-label="Navigasi utama" class="application-sidebar" data-app-sidebar data-open="false">
                     <div class="sidebar-brand">
@@ -85,7 +177,7 @@ pub fn render_workspace_page(
                             </span>
                         </a>
                         <button aria-label="Tutup menu" data-close-sidebar type="button">
-                            {X_ICON}
+                            <IconX />
                         </button>
                     </div>
                     <div class="sidebar-content">
@@ -98,7 +190,7 @@ pub fn render_workspace_page(
                                 let current = if item.active { Some("page") } else { None };
                                 view! {
                                     <a aria-current=current data-active=if item.active { "true" } else { "false" } href=item.href.clone()>
-                                        {item.icon_svg}
+                                        <NavIcon href=item.href.clone() />
                                         <span>{item.name}</span>
                                     </a>
                                 }
@@ -112,7 +204,7 @@ pub fn render_workspace_page(
                         </div>
                         <form action="/logout" method="post" style="display:contents">
                             <button aria-label="Keluar dari aplikasi" type="submit">
-                                {LOGOUT_ICON}
+                                <IconLogout />
                                 <span>"Keluar"</span>
                             </button>
                         </form>
@@ -121,7 +213,7 @@ pub fn render_workspace_page(
                 <div class="application-workspace" data-app-content>
                     <header class="application-header" data-app-header>
                         <button aria-label="Buka menu navigasi" class="header-menu-button" data-open-sidebar type="button">
-                            {MENU_ICON}
+                            <IconMenu />
                         </button>
                         <div class="header-inner">
                             <div class="header-breadcrumb-wrap">
@@ -130,7 +222,7 @@ pub fn render_workspace_page(
                                         <li>
                                             <div class="breadcrumb-home">
                                                 <a href="/dashboard" aria-label="Dashboard">
-                                                    {HOME_ICON}
+                                                    <IconHome />
                                                     <span class="sr-only">"Home"</span>
                                                 </a>
                                             </div>
@@ -138,7 +230,7 @@ pub fn render_workspace_page(
                                         {breadcrumbs.into_iter().map(|crumb| view! {
                                             <li>
                                                 <div class="breadcrumb-item">
-                                                    {CHEVRON_ICON}
+                                                    <IconChevron />
                                                     {if crumb.is_last {
                                                         view! { <a href=crumb.href.clone() data-current="true" aria-current="page">{crumb.title}</a> }.into_any()
                                                     } else {
@@ -156,7 +248,7 @@ pub fn render_workspace_page(
                                     <a href="/settings">{user_name.clone()}</a>
                                 </div>
                                 <div class="header-avatar" aria-hidden="true">
-                                    {USER_ICON}
+                                    <IconUser />
                                     <span class="sr-only">{initial}</span>
                                 </div>
                             </div>
@@ -206,7 +298,6 @@ mod tests {
             name: "Dashboard".to_string(),
             href: "/dashboard".to_string(),
             active: true,
-            icon_svg: "",
         }]
     }
 
@@ -228,6 +319,8 @@ mod tests {
         assert!(html.contains("/dashboard"), "missing nav href: {html}");
         assert!(html.contains("budi"), "missing user_name: {html}");
         assert!(html.contains("isi"), "missing body: {html}");
+        assert!(html.contains("<svg aria-hidden=\"true\""), "icons must render as SVG nodes: {html}");
+        assert!(!html.contains("&lt;svg"), "raw SVG markup leaked as text: {html}");
         assert!(!html.contains("{{"), "raw template syntax remains: {html}");
         assert!(!html.contains("{%"), "raw template syntax remains: {html}");
     }

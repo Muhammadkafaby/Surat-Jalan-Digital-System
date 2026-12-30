@@ -72,7 +72,7 @@ pub fn UploadPage(
                                 let current = if item.active { Some("page") } else { None };
                                 view! {
                                     <a aria-current=current data-active=if item.active { "true" } else { "false" } href=item.href.clone()>
-                                        {item.icon_svg}
+                                        <crate::features::layout::layout_view::NavIcon href=item.href.clone() />
                                         <span>{item.name}</span>
                                     </a>
                                 }

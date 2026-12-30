@@ -221,7 +221,6 @@ mod tests {
                 name: "Dashboard".to_string(),
                 href: "/dashboard".to_string(),
                 active: true,
-                icon_svg: "",
             }],
             vec![CrumbView {
                 title: "Dashboard".to_string(),
