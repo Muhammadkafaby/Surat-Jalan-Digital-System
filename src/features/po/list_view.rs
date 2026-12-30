@@ -96,9 +96,16 @@ pub fn PoListPage(
                 <a class="brand-primary-button" href="/po?upload=true">"Upload Excel Baru"</a>
             </header>
             {show_upload.then(|| view! {
-                <section class="brand-card" aria-label="Upload Excel">
+                <section class="brand-card po-upload-banner" aria-label="Upload Excel">
+                    <span class="po-upload-icon" aria-hidden="true">
+                        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                            <polyline points="17 8 12 3 7 8"/>
+                            <line x1="12" x2="12" y1="3" y2="15"/>
+                        </svg>
+                    </span>
                     <p>"Upload file Excel untuk membuat data PO dan surat jalan baru."</p>
-                    <a class="brand-secondary-button" href="/upload">"Buka halaman upload"</a>
+                    <a class="brand-primary-button" href="/upload">"Buka halaman upload"</a>
                 </section>
             })}
             <form method="get" action="/po" class="brand-card po-search">

@@ -5506,6 +5506,29 @@ a.btn:focus-visible {
   .dashboard-compact-empty { color: var(--text-muted); font-size: 0.82rem; padding: 24px 12px; }
 
   /* ---------- PO list ---------- */
+  .po-upload-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    border: 1px solid rgb(185 15 21 / 16%);
+    border-radius: var(--radius-card);
+    background: linear-gradient(120deg, #fff7f7 0%, #ffffff 60%);
+    box-shadow: var(--shadow-card);
+    padding: 18px 22px;
+  }
+  .po-upload-icon {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    place-items: center;
+    border-radius: 14px;
+    background: linear-gradient(135deg, #e31b23, #9f0c11);
+    box-shadow: 0 10px 20px -10px rgb(185 15 21 / 75%);
+    color: #fff;
+  }
+  .po-upload-banner > p { flex: 1; min-width: 0; margin: 0; color: var(--ink-700); font-size: 0.9rem; line-height: 1.5; }
+  .po-upload-banner .brand-primary-button { flex: 0 0 auto; white-space: nowrap; }
   .po-search {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 210px auto;
@@ -5632,6 +5655,9 @@ a.btn:focus-visible {
     .po-search .form-field:first-child { grid-column: 1 / -1; }
   }
   @media (max-width: 640px) {
+    .po-upload-banner { flex-wrap: wrap; }
+    .po-upload-banner > p { flex-basis: calc(100% - 62px); }
+    .po-upload-banner .brand-primary-button { width: 100%; justify-content: center; }
     .po-search { grid-template-columns: 1fr; }
     .brand-page-header { align-items: flex-start; flex-direction: column; gap: 12px; }
     .header-user { padding: 4px 4px 4px 12px; }
