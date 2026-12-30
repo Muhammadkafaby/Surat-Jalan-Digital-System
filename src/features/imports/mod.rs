@@ -1,6 +1,7 @@
 //! Excel PO import pipeline (port of `src/features/imports/**` + `app/api/imports/route.ts`).
 //! ponytail: compile errors from pdf E0583 (process restart) — resolve once pdf lands.
 pub mod normalize;
+pub mod upload_view;
 pub mod parser;
 pub mod service;
 pub mod types;
@@ -13,7 +14,7 @@ use axum::{
     routing::{get, post},
     Json, Router,
 };
-use minijinja::context;
+
 use axum_extra::extract::cookie::CookieJar;
 use axum_extra::extract::Multipart;
 use serde_json::json;
@@ -40,42 +41,14 @@ async fn upload_page(
     let (_session, user) = require_admin(&state.pool, &jar).await?;
     let (nav_items, breadcrumbs) =
         crate::features::layout::workspace_context(&user, "/upload");
-    fn json_to_value(v: &serde_json::Value) -> minijinja::Value {
-        match v {
-            serde_json::Value::Null => minijinja::Value::UNDEFINED,
-            serde_json::Value::Bool(b) => minijinja::Value::from(*b),
-            serde_json::Value::Number(n) => {
-                if let Some(i) = n.as_i64() {
-                    minijinja::Value::from(i)
-                } else if let Some(u) = n.as_u64() {
-                    minijinja::Value::from(u)
-                } else {
-                    minijinja::Value::from(n.as_f64().unwrap_or(0.0))
-                }
-            }
-            serde_json::Value::String(s) => minijinja::Value::from(s.clone()),
-            serde_json::Value::Array(items) => {
-                minijinja::Value::from(items.iter().map(json_to_value).collect::<Vec<_>>())
-            }
-            serde_json::Value::Object(map) => minijinja::Value::from_pairs(
-                map.iter().map(|(k, val)| (k.clone(), json_to_value(val))),
-            ),
-        }
-    }
-    let nav_json = serde_json::to_value(&nav_items).unwrap_or(serde_json::Value::Null);
-    let crumbs_json = serde_json::to_value(&breadcrumbs).unwrap_or(serde_json::Value::Null);
-    let html = state
-        .templates
-        .get_template("imports/upload.html")
-        .map_err(|e| crate::error::AppError::Internal(e.to_string()))?
-        .render(context! {
-            user_name => user.username.as_str(),
-            nav_items => json_to_value(&nav_json),
-            breadcrumbs => json_to_value(&crumbs_json),
-            file_count_label => format!("0/{MAX_IMPORT_FILES} file"),
-            error_message => minijinja::Value::UNDEFINED,
-        })
-        .map_err(|e| crate::error::AppError::Internal(e.to_string()))?;
+    let _ = &state;
+    let html = upload_view::render_upload_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        format!("0/{MAX_IMPORT_FILES} file"),
+        None,
+    );
     Ok(Html(html).into_response())
 }
 

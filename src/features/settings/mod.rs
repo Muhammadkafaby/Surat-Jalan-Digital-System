@@ -17,6 +17,8 @@ use sqlx::PgPool;
 
 use crate::{auth::require_admin, error::AppError, state::AppState};
 
+pub mod settings_view;
+
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()
         .route("/settings", get(settings_page).post(change_password_action))
@@ -80,17 +82,8 @@ async fn render_settings(
     action: &PasswordActionState,
 ) -> Result<Response, AppError> {
     let (error, success) = status(action);
-    let tmpl = state
-        .templates
-        .get_template("settings/page.html")
-        .map_err(|e| AppError::internal(e.to_string()))?;
-    let body = tmpl
-        .render(minijinja::context! {
-            username => username,
-            error => error,
-            success => success,
-        })
-        .map_err(|e| AppError::internal(e.to_string()))?;
+    let _ = state;
+    let body = settings_view::render_settings_page(username.to_string(), error, success);
     Ok(Html(body).into_response())
 }
 

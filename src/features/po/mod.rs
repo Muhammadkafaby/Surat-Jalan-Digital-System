@@ -1,4 +1,5 @@
 pub mod delete_confirmation;
+pub mod edit_view;
 pub mod shared;
 pub mod stats;
 
@@ -451,23 +452,31 @@ pub async fn edit_page(
     .fetch_one(&state.pool)
     .await?;
     let error = q.get("error").cloned();
-    let (nav_items, breadcrumbs) = workspace_shell(&user, &format!("/po/{id}/edit"));
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "error": error,
-        "po": {
-            "id": po.id,
-            "po_number": po.po_number,
-            "company_code": po.company_code,
-            "company_name": po.company_name,
-            "period": po.period,
-            "updated_at_iso": po.updated_at.to_rfc3339(),
-            "dn_count": dn_count,
+    let (raw_nav, raw_crumbs) = crate::features::layout::workspace_context(&user, &format!("/po/{id}/edit"));
+    let nav: Vec<edit_view::NavEntry> = raw_nav
+        .into_iter()
+        .map(|n| edit_view::NavEntry { name: n.name, href: n.href, active: n.active, icon_svg: n.icon_svg })
+        .collect();
+    let crumbs: Vec<edit_view::Crumb> = raw_crumbs
+        .into_iter()
+        .map(|c| edit_view::Crumb { title: c.title, href: c.href, is_last: c.is_last })
+        .collect();
+    let body = edit_view::render_po_edit_page(
+        user.username.clone(),
+        nav,
+        crumbs,
+        edit_view::PoEditData {
+            id: po.id.clone(),
+            po_number: po.po_number.clone(),
+            company_code: po.company_code.clone(),
+            company_name: po.company_name.clone(),
+            period: po.period.clone(),
+            updated_at_iso: po.updated_at.to_rfc3339(),
+            dn_count,
         },
-    });
-    render(&state, "po/edit.html", json_to_value(&view))
+        error,
+    );
+    Ok(Html(body).into_response())
 }
 
 // ---------- POST /po/{id}/edit ----------
