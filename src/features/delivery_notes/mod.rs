@@ -78,7 +78,7 @@ pub async fn query_delivery_notes(
                   dn."uniqueCode" AS unique_code, dn."documentNumber" AS document_number,
                   dn."documentDate" AS document_date,
                   dn."recipientCompanyName" AS recipient_company_name,
-                  dn."branchName" AS branch_name, dn."printStatus" AS print_status,
+                  dn."branchName" AS branch_name, dn."printStatus"::text AS print_status,
                   dn."updatedAt" AS updated_at,
                   (SELECT COUNT(*) FROM "DeliveryNoteItem" i WHERE i."deliveryNoteId" = dn.id) AS item_count,
                   po."poNumber" AS po_number, po."companyCode" AS company_code,
@@ -87,7 +87,7 @@ pub async fn query_delivery_notes(
            JOIN "PurchaseOrder" po ON po.id = dn."purchaseOrderId"
            WHERE dn."deletedAt" IS NULL
              AND ($1 = '' OR dn."purchaseOrderId" = $1)
-             AND ($2 = '' OR dn."printStatus" = $2)
+             AND ($2 = '' OR dn."printStatus" = $2::"PrintStatus")
              AND ($3 = '' OR dn."branchName" ILIKE '%'||$3||'%' OR dn."normalizedBranchName" ILIKE '%'||$3||'%' OR dn."originalBranchName" ILIKE '%'||$3||'%' OR dn."uniqueCode" ILIKE '%'||$3||'%' OR dn."documentNumber" ILIKE '%'||$3||'%' OR dn."recipientCompanyName" ILIKE '%'||$3||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$3||'%' OR po."normalizedPoNumber" ILIKE '%'||$3||'%' OR po."companyCode" ILIKE '%'||$3||'%' OR po."companyName" ILIKE '%'||$3||'%'))) AND ($4 = '' OR dn."branchName" ILIKE '%'||$4||'%' OR dn."normalizedBranchName" ILIKE '%'||$4||'%' OR dn."originalBranchName" ILIKE '%'||$4||'%' OR dn."uniqueCode" ILIKE '%'||$4||'%' OR dn."documentNumber" ILIKE '%'||$4||'%' OR dn."recipientCompanyName" ILIKE '%'||$4||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$4||'%' OR po."normalizedPoNumber" ILIKE '%'||$4||'%' OR po."companyCode" ILIKE '%'||$4||'%' OR po."companyName" ILIKE '%'||$4||'%'))) AND ($5 = '' OR dn."branchName" ILIKE '%'||$5||'%' OR dn."normalizedBranchName" ILIKE '%'||$5||'%' OR dn."originalBranchName" ILIKE '%'||$5||'%' OR dn."uniqueCode" ILIKE '%'||$5||'%' OR dn."documentNumber" ILIKE '%'||$5||'%' OR dn."recipientCompanyName" ILIKE '%'||$5||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$5||'%' OR po."normalizedPoNumber" ILIKE '%'||$5||'%' OR po."companyCode" ILIKE '%'||$5||'%' OR po."companyName" ILIKE '%'||$5||'%'))) AND ($6 = '' OR dn."branchName" ILIKE '%'||$6||'%' OR dn."normalizedBranchName" ILIKE '%'||$6||'%' OR dn."originalBranchName" ILIKE '%'||$6||'%' OR dn."uniqueCode" ILIKE '%'||$6||'%' OR dn."documentNumber" ILIKE '%'||$6||'%' OR dn."recipientCompanyName" ILIKE '%'||$6||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$6||'%' OR po."normalizedPoNumber" ILIKE '%'||$6||'%' OR po."companyCode" ILIKE '%'||$6||'%' OR po."companyName" ILIKE '%'||$6||'%'))) AND ($7 = '' OR dn."branchName" ILIKE '%'||$7||'%' OR dn."normalizedBranchName" ILIKE '%'||$7||'%' OR dn."originalBranchName" ILIKE '%'||$7||'%' OR dn."uniqueCode" ILIKE '%'||$7||'%' OR dn."documentNumber" ILIKE '%'||$7||'%' OR dn."recipientCompanyName" ILIKE '%'||$7||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$7||'%' OR po."normalizedPoNumber" ILIKE '%'||$7||'%' OR po."companyCode" ILIKE '%'||$7||'%' OR po."companyName" ILIKE '%'||$7||'%'))) AND ($8 = '' OR dn."branchName" ILIKE '%'||$8||'%' OR dn."normalizedBranchName" ILIKE '%'||$8||'%' OR dn."originalBranchName" ILIKE '%'||$8||'%' OR dn."uniqueCode" ILIKE '%'||$8||'%' OR dn."documentNumber" ILIKE '%'||$8||'%' OR dn."recipientCompanyName" ILIKE '%'||$8||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$8||'%' OR po."normalizedPoNumber" ILIKE '%'||$8||'%' OR po."companyCode" ILIKE '%'||$8||'%' OR po."companyName" ILIKE '%'||$8||'%')))
            ORDER BY po."createdAt" DESC, dn."branchName" ASC, dn.id ASC
            LIMIT $9 OFFSET $10"#,
@@ -101,7 +101,7 @@ pub async fn query_delivery_notes(
            JOIN "PurchaseOrder" po ON po.id = dn."purchaseOrderId"
            WHERE dn."deletedAt" IS NULL
              AND ($1 = '' OR dn."purchaseOrderId" = $1)
-             AND ($2 = '' OR dn."printStatus" = $2)
+             AND ($2 = '' OR dn."printStatus" = $2::"PrintStatus")
              AND ($3 = '' OR dn."branchName" ILIKE '%'||$3||'%' OR dn."normalizedBranchName" ILIKE '%'||$3||'%' OR dn."originalBranchName" ILIKE '%'||$3||'%' OR dn."uniqueCode" ILIKE '%'||$3||'%' OR dn."documentNumber" ILIKE '%'||$3||'%' OR dn."recipientCompanyName" ILIKE '%'||$3||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$3||'%' OR po."normalizedPoNumber" ILIKE '%'||$3||'%' OR po."companyCode" ILIKE '%'||$3||'%' OR po."companyName" ILIKE '%'||$3||'%'))) AND ($4 = '' OR dn."branchName" ILIKE '%'||$4||'%' OR dn."normalizedBranchName" ILIKE '%'||$4||'%' OR dn."originalBranchName" ILIKE '%'||$4||'%' OR dn."uniqueCode" ILIKE '%'||$4||'%' OR dn."documentNumber" ILIKE '%'||$4||'%' OR dn."recipientCompanyName" ILIKE '%'||$4||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$4||'%' OR po."normalizedPoNumber" ILIKE '%'||$4||'%' OR po."companyCode" ILIKE '%'||$4||'%' OR po."companyName" ILIKE '%'||$4||'%'))) AND ($5 = '' OR dn."branchName" ILIKE '%'||$5||'%' OR dn."normalizedBranchName" ILIKE '%'||$5||'%' OR dn."originalBranchName" ILIKE '%'||$5||'%' OR dn."uniqueCode" ILIKE '%'||$5||'%' OR dn."documentNumber" ILIKE '%'||$5||'%' OR dn."recipientCompanyName" ILIKE '%'||$5||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$5||'%' OR po."normalizedPoNumber" ILIKE '%'||$5||'%' OR po."companyCode" ILIKE '%'||$5||'%' OR po."companyName" ILIKE '%'||$5||'%'))) AND ($6 = '' OR dn."branchName" ILIKE '%'||$6||'%' OR dn."normalizedBranchName" ILIKE '%'||$6||'%' OR dn."originalBranchName" ILIKE '%'||$6||'%' OR dn."uniqueCode" ILIKE '%'||$6||'%' OR dn."documentNumber" ILIKE '%'||$6||'%' OR dn."recipientCompanyName" ILIKE '%'||$6||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$6||'%' OR po."normalizedPoNumber" ILIKE '%'||$6||'%' OR po."companyCode" ILIKE '%'||$6||'%' OR po."companyName" ILIKE '%'||$6||'%'))) AND ($7 = '' OR dn."branchName" ILIKE '%'||$7||'%' OR dn."normalizedBranchName" ILIKE '%'||$7||'%' OR dn."originalBranchName" ILIKE '%'||$7||'%' OR dn."uniqueCode" ILIKE '%'||$7||'%' OR dn."documentNumber" ILIKE '%'||$7||'%' OR dn."recipientCompanyName" ILIKE '%'||$7||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$7||'%' OR po."normalizedPoNumber" ILIKE '%'||$7||'%' OR po."companyCode" ILIKE '%'||$7||'%' OR po."companyName" ILIKE '%'||$7||'%'))) AND ($8 = '' OR dn."branchName" ILIKE '%'||$8||'%' OR dn."normalizedBranchName" ILIKE '%'||$8||'%' OR dn."originalBranchName" ILIKE '%'||$8||'%' OR dn."uniqueCode" ILIKE '%'||$8||'%' OR dn."documentNumber" ILIKE '%'||$8||'%' OR dn."recipientCompanyName" ILIKE '%'||$8||'%' OR EXISTS (SELECT 1 FROM "PurchaseOrder" po WHERE po.id = dn."purchaseOrderId" AND (po."poNumber" ILIKE '%'||$8||'%' OR po."normalizedPoNumber" ILIKE '%'||$8||'%' OR po."companyCode" ILIKE '%'||$8||'%' OR po."companyName" ILIKE '%'||$8||'%')))"#,
     )
     .bind(po_id).bind(print_status)
@@ -119,7 +119,7 @@ async fn load_dn(pool: &sqlx::PgPool, id: &str) -> Result<Option<DeliveryNote>, 
                   "normalizedBranchName" AS normalized_branch_name,
                   "vehicleName" AS vehicle_name, "vehicleNumber" AS vehicle_number,
                   "additionalPoNumber" AS additional_po_number,
-                  "recipientName" AS recipient_name, "printStatus" AS print_status,
+                  "recipientName" AS recipient_name, "printStatus"::text AS print_status,
                   "firstPrintedAt" AS first_printed_at, "lastPrintedAt" AS last_printed_at,
                   "printCount" AS print_count, "deletedAt" AS deleted_at,
                   "deletedById" AS deleted_by_id, "deletionReason" AS deletion_reason,
@@ -527,7 +527,7 @@ pub async fn update_delivery_note(
                       "normalizedBranchName" AS normalized_branch_name,
                       "vehicleName" AS vehicle_name, "vehicleNumber" AS vehicle_number,
                       "additionalPoNumber" AS additional_po_number,
-                      "recipientName" AS recipient_name, "printStatus" AS print_status,
+                      "recipientName" AS recipient_name, "printStatus"::text AS print_status,
                       "firstPrintedAt" AS first_printed_at, "lastPrintedAt" AS last_printed_at,
                       "printCount" AS print_count, "deletedAt" AS deleted_at,
                       "deletedById" AS deleted_by_id, "deletionReason" AS deletion_reason,
@@ -795,7 +795,7 @@ pub async fn update_delivery_note(
                SET "documentNumber"=$1,"documentDate"=$2,"recipientCompanyName"=$3,
                    "branchName"=$4,"recipientName"=$5,"vehicleName"=$6,
                    "vehicleNumber"=$7,"additionalPoNumber"=$8,
-                   "printStatus"=$9,"updatedAt"=now()
+                   "printStatus"=$9::"PrintStatus","updatedAt"=now()
                WHERE id=$10 AND "updatedAt"=$11"#,
         )
         .bind(&next_document_number)
@@ -1130,7 +1130,7 @@ pub async fn confirm_printed_action(
         );
         let updated = sqlx::query(
             r#"UPDATE "DeliveryNote"
-               SET "printStatus"=$1,"firstPrintedAt"=$2,"lastPrintedAt"=$3,"printCount"=$4,"updatedAt"=now()
+               SET "printStatus"=$1::"PrintStatus","firstPrintedAt"=$2,"lastPrintedAt"=$3,"printCount"=$4,"updatedAt"=now()
                WHERE id=$5 AND "updatedAt"=$6"#,
         )
         .bind(next.print_status)

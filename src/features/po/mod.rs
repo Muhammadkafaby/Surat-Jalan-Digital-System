@@ -61,7 +61,7 @@ pub async fn attach_po_stats(
     let ids: Vec<&str> = pos.iter().map(|p| p.id.as_str()).collect();
     let rows: Vec<PoAggRow> = sqlx::query_as(
         r#"SELECT dn."purchaseOrderId" AS purchase_order_id,
-                  dn."printStatus" AS print_status,
+                  dn."printStatus"::text AS print_status,
                   (SELECT COUNT(*) FROM "DeliveryNoteItem" i
                     WHERE i."deliveryNoteId" = dn.id) AS item_count
            FROM "DeliveryNote" dn
