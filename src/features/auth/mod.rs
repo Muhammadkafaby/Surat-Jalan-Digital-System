@@ -11,9 +11,10 @@
 //! - `GET /login` → redirect `/dashboard` if valid session, else form.
 //! - `POST /login` (form fields `username`, `password`) → bcrypt verify;
 //!   on success `crate::auth::create_session` + redirect `/dashboard`;
-//!   on failure re-render login template with exact TS error string.
+//!   on failure re-render Leptos login view with exact TS error string.
 //! - `POST /logout` → `crate::auth::destroy_session`, redirect `/login`.
 pub mod schemas;
+pub mod login_view;
 
 use axum::extract::State;
 use axum_extra::extract::cookie::CookieJar;
@@ -25,7 +26,6 @@ use axum::{
     routing::{get, post},
     Form,
 };
-use minijinja::context;
 use serde::Deserialize;
 
 use crate::auth;
@@ -70,16 +70,11 @@ pub async fn login_page(
     render_login(&state, None, "").map(|html| Html(html).into_response())
 }
 
-fn render_login(state: &AppState, error: Option<&str>, username: &str) -> Result<String, AppError> {
-    let tmpl = state
-        .templates
-        .get_template("auth/login.html")
-        .map_err(|e| AppError::Internal(e.to_string()))?;
-    tmpl.render(context! {
-        error => error,
-        username => username,
-    })
-    .map_err(|e| AppError::Internal(e.to_string()))
+fn render_login(_state: &AppState, error: Option<&str>, username: &str) -> Result<String, AppError> {
+    Ok(login_view::render_login_page(
+        error.map(str::to_owned),
+        username.to_owned(),
+    ))
 }
 
 /// `POST /login` — loginAction in TS actions/index.ts.

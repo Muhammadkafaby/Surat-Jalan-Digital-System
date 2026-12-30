@@ -16,6 +16,7 @@ cuid2 = "0.1.6"
 dotenvy = "0.15.7"
 hex = "0.4.3"
 hmac = "0.13.0"
+leptos = { version = "0.8", features = ["ssr"] }
 minijinja = { version = "3.1.0", features = ["json"] }
 rand = "0.10.5"
 rust_decimal = { version = "1.43.0", features = ["serde"] }
