@@ -1,0 +1,198 @@
+{% extends "base.html" %}
+{% block title %}Recycle Bin - Sistem Surat Jalan{% endblock %}
+{% block content %}
+<div class="brand-page recycle-bin-page">
+  <header class="brand-page-header">
+    <div>
+      <p class="brand-eyebrow">Data yang dihapus</p>
+      <h1>Recycle Bin</h1>
+      <p>Kelola data Purchase Order dan Surat Jalan yang telah dihapus.</p>
+    </div>
+    <span class="history-header-count">{{ total }} item</span>
+  </header>
+
+  <div class="recycle-tabs" role="tablist" aria-label="Jenis data di Recycle Bin">
+    <a href="{{ poTabHref }}" role="tab" aria-selected="{{ isPo }}" class="recycle-tab{% if isPo %} active{% endif %}">Purchase Order</a>
+    <a href="{{ dnTabHref }}" role="tab" aria-selected="{{ not isPo }}" class="recycle-tab{% if not isPo %} active{% endif %}">Surat Jalan</a>
+  </div>
+
+  {% if isPo %}
+  <section class="brand-card recycle-list-card">
+    <form class="recycle-search" method="get" action="/recycle-bin">
+      <input type="hidden" name="tab" value="purchase-order" />
+      <input name="q" type="search" value="{{ q }}" placeholder="Cari nomor PO, perusahaan, atau kode" />
+      <button class="brand-secondary-button" type="submit">Cari</button>
+    </form>
+
+    {% if pos | length == 0 %}
+    <div class="brand-empty-state">
+      <div>
+        <span class="empty-icon-tile"></span>
+        <h3>Tidak ada Purchase Order di Recycle Bin</h3>
+        <p>Tidak ada data yang cocok dengan kriteria ini.</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="brand-table-wrap">
+      <table class="brand-table">
+        <thead>
+          <tr>
+            <th scope="col">Nomor PO</th>
+            <th scope="col">Perusahaan</th>
+            <th scope="col">Surat Jalan</th>
+            <th scope="col">Item</th>
+            <th scope="col">Dihapus oleh</th>
+            <th scope="col">Tanggal dihapus</th>
+            <th scope="col"><span class="sr-only">Aksi</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for po in pos %}
+          <tr>
+            <td class="po-primary-cell">{{ po.poNumber }}</td>
+            <td>{{ po.companyName }}</td>
+            <td>{{ po.deliveryNoteCount }}</td>
+            <td>{{ po.itemCount }}</td>
+            <td>{{ po.deletedByUsername }}</td>
+            <td class="po-date-cell">{{ po.deletedDate }}<span class="recycle-age">{{ po.deletedAgeDays }} hari</span></td>
+            <td>
+              <div class="table-actions">
+                <form method="post" action="/recycle-bin/purchase-order/{{ po.id }}/restore">
+                  <button class="po-open-link" title="Pulihkan data" type="submit">Pulihkan</button>
+                </form>
+                <form method="post" action="/recycle-bin/purchase-order/{{ po.id }}/permanent">
+                  <button aria-label="Hapus permanen" class="recycle-permanent-trigger" type="submit">Hapus Permanen</button>
+                </form>
+              </div>
+              <p class="recycle-error" role="alert"></p>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+    <div class="brand-pagination">
+      <div>Halaman {{ page }} dari {{ totalPages }}</div>
+      <div>
+        <a href="{{ prevHref }}" class="brand-secondary-button{% if prevDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ prevDisabled }}">Sebelumnya</a>
+        <a href="{{ nextHref }}" class="brand-secondary-button{% if nextDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ nextDisabled }}">Selanjutnya</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% else %}
+  <section class="brand-card recycle-list-card">
+    <form class="recycle-search" method="get" action="/recycle-bin">
+      <input type="hidden" name="tab" value="delivery-note" />
+      <input name="q" type="search" value="{{ q }}" placeholder="Cari kode Surat Jalan, cabang, atau nomor PO" />
+      <button class="brand-secondary-button" type="submit">Cari</button>
+    </form>
+
+    {% if dns | length == 0 %}
+    <div class="brand-empty-state">
+      <div>
+        <span class="empty-icon-tile"></span>
+        <h3>Tidak ada Surat Jalan di Recycle Bin</h3>
+        <p>Tidak ada data yang cocok dengan kriteria ini.</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="brand-table-wrap">
+      <table class="brand-table">
+        <thead>
+          <tr>
+            <th scope="col">Kode</th>
+            <th scope="col">Cabang</th>
+            <th scope="col">Nomor PO</th>
+            <th scope="col">Item</th>
+            <th scope="col">Status Parent</th>
+            <th scope="col">Dihapus oleh</th>
+            <th scope="col">Tanggal dihapus</th>
+            <th scope="col"><span class="sr-only">Aksi</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for dn in dns %}
+          <tr>
+            <td class="po-primary-cell">{{ dn.uniqueCode }}</td>
+            <td>{{ dn.branchName }}</td>
+            <td>{{ dn.poNumber }}</td>
+            <td>{{ dn.itemCount }}</td>
+            <td>
+              {% if dn.parentDeleted %}
+              <span class="brand-status brand-status-warning">PO di Recycle Bin</span>
+              {% else %}
+              <span class="brand-status brand-status-success">PO Aktif</span>
+              {% endif %}
+            </td>
+            <td>{{ dn.deletedByUsername }}</td>
+            <td class="po-date-cell">{{ dn.deletedDate }}<span class="recycle-age">{{ dn.deletedAgeDays }} hari</span></td>
+            <td>
+              <div class="table-actions">
+                <form method="post" action="/recycle-bin/delivery-note/{{ dn.id }}/restore">
+                  <button class="po-open-link" {% if dn.parentDeleted %}disabled title="Pulihkan Purchase Order terlebih dahulu"{% else %}title="Pulihkan data"{% endif %} type="submit">Pulihkan</button>
+                </form>
+                <form method="post" action="/recycle-bin/delivery-note/{{ dn.id }}/permanent">
+                  <button aria-label="Hapus permanen" class="recycle-permanent-trigger" type="submit">Hapus Permanen</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+    <div class="brand-pagination">
+      <div>Halaman {{ page }} dari {{ totalPages }}</div>
+      <div>
+        <a href="{{ prevHref }}" class="brand-secondary-button{% if prevDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ prevDisabled }}">Sebelumnya</a>
+        <a href="{{ nextHref }}" class="brand-secondary-button{% if nextDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ nextDisabled }}">Selanjutnya</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+  {% endif %}
+</div>
+
+<dialog aria-labelledby="permanent-delete-title" class="recycle-dialog" id="permanent-delete-dialog">
+  <div class="recycle-dialog-content">
+    <div class="recycle-dialog-header">
+      <div>
+        <p class="brand-eyebrow">Hapus Permanen</p>
+        <h2 id="permanent-delete-title">Hapus Permanen</h2>
+        <p class="audit-detail-subtitle"></p>
+      </div>
+      <button aria-label="Tutup" class="audit-detail-close" type="button">✕</button>
+    </div>
+    <div class="recycle-dialog-warning" role="alert">
+      <strong>Tindakan ini tidak dapat dibatalkan.</strong>
+      <p>Data akan dihapus permanen dari database dan tidak dapat dipulihkan. History audit akan tetap tersedia.</p>
+    </div>
+    <form method="post" action="">
+      <label class="recycle-confirm-field">
+        <input type="checkbox" name="acknowledgment" value="true" required />
+        <span>Saya mengerti data ini akan dihapus permanen.</span>
+      </label>
+      <label class="brand-field">
+        <span>Ketik HAPUS PERMANEN</span>
+        <input name="phrase" placeholder="HAPUS PERMANEN" required />
+      </label>
+      <label class="brand-field">
+        <span>Ketik identitas (nomor PO / kode Surat Jalan)</span>
+        <input name="identity" placeholder="" required />
+      </label>
+      <p class="recycle-error" role="alert"></p>
+      <div class="recycle-dialog-actions">
+        <button class="brand-secondary-button" type="button">Batal</button>
+        <button class="brand-danger-button" type="submit">Hapus Permanen</button>
+      </div>
+    </form>
+  </div>
+</dialog>
+{% endblock %}

@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Preview Surat Jalan{% endblock %}
+{% block content %}
+<div class="application-shell" data-app-shell>
+  {% include "partials/sidebar.html" %}
+  <div class="application-workspace" data-app-content>
+    {% include "partials/header.html" %}
+    <main class="application-main" data-app-main>
+      <div class="brand-page delivery-preview-page">
+        <header class="brand-page-header">
+          <div>
+            <a class="detail-back-link" href="/surat-jalan/{{ dn.id }}">Kembali ke Detail</a>
+            <p class="brand-eyebrow">Preview</p>
+            <h1>Preview Surat Jalan</h1>
+            <p>Realtime saat preview/cetak (Asia/Jakarta)</p>
+          </div>
+          <div class="detail-header-actions">
+            <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}/edit">Edit Data</a>
+            <a class="brand-primary-button" href="/api/delivery-notes/{{ dn.id }}/pdf">Download PDF</a>
+          </div>
+        </header>
+        <section class="brand-card" aria-label="Pengaturan preview">
+          <h2>Pengaturan Preview</h2>
+          <h3>Pengaturan Kertas</h3>
+          <p>Profil aktif: Format Utama</p>
+          <p>Ukuran kertas</p>
+          <p>Orientasi: Portrait</p>
+          <p>Kembalikan Default</p>
+        </section>
+        <section class="brand-card detail-information-card">
+          <dl class="detail-information-grid">
+            <div><dt>Kode Unik</dt><dd>{{ dn.unique_code }}</dd></div>
+            <div><dt>Nomor Surat Jalan</dt><dd>{{ dn.document_number | default("-", true) }}</dd></div>
+            <div><dt>Tanggal Surat Jalan</dt><dd>{{ dn.document_date_label | default("-", true) }}</dd></div>
+            <div><dt>Nomor PO</dt><dd>{{ po.po_number }}</dd></div>
+            <div><dt>Kode Perusahaan</dt><dd>{{ po.company_code }}</dd></div>
+            <div><dt>Perusahaan Penerima</dt><dd>{{ dn.recipient_company_name }}</dd></div>
+            <div><dt>Nama Cabang</dt><dd>{{ dn.branch_name }}</dd></div>
+            <div><dt>Nama Penerima</dt><dd>{{ dn.recipient_name | default("-", true) }}</dd></div>
+            <div><dt>Kendaraan</dt><dd>{{ dn.vehicle_name | default("-", true) }}</dd></div>
+            <div><dt>Nomor Kendaraan</dt><dd>{{ dn.vehicle_number | default("-", true) }}</dd></div>
+            <div><dt>Nomor PO Tambahan</dt><dd>{{ dn.additional_po_number | default("-", true) }}</dd></div>
+          </dl>
+        </section>
+        <section class="brand-card detail-items-card">
+          <h2>Daftar Barang</h2>
+          {% if has_items %}
+          <div class="brand-table-wrap">
+            <table class="brand-table detail-items-table">
+              <thead><tr><th>Kuantitas</th><th>Satuan</th><th>Nama Barang</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                {% for item in items %}
+                <tr><td>{{ item.quantity }}</td><td>{{ item.unit | default("-", true) }}</td><td>{{ item.display_product_name }}</td><td>{{ item.description | default("-", true) }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p>Data tidak ditemukan</p>
+          {% endif %}
+        </section>
+        <section class="brand-card audit-card">
+          <div class="brand-section-heading"><div><h2>Audit &amp; Status Cetak</h2><p>Riwayat dokumen tersimpan oleh sistem.</p></div></div>
+          <dl class="audit-grid">
+            <div><dt>Status Cetak</dt><dd><span class="{% if dn.print_status == "PRINTED" %}badge-success{% else %}badge-neutral{% endif %}">{{ dn.print_status_label }}</span></dd></div>
+            <div><dt>Pertama dicetak</dt><dd>{{ dn.first_printed_at_label | default("Belum pernah dicetak", true) }}</dd></div>
+            <div><dt>Terakhir dicetak</dt><dd>{{ dn.last_printed_at_label | default("-", true) }}</dd></div>
+            <div><dt>Jumlah cetak</dt><dd>{{ dn.print_count }}</dd></div>
+          </dl>
+        </section>
+        <form method="post" action="/surat-jalan/{{ dn.id }}/confirm-printed">
+          <input type="hidden" name="expectedUpdatedAt" value="{{ dn.updated_at_iso }}">
+          <button type="submit" class="brand-primary-button">Konfirmasi Sudah Dicetak</button>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Detail PO - Sistem Surat Jalan{% endblock %}
+{% block content %}
+<div class="application-shell" data-app-shell>
+  {% include "partials/sidebar.html" %}
+  <div class="application-workspace" data-app-content>
+    {% include "partials/header.html" %}
+    <main class="application-main" data-app-main>
+      <div class="brand-page po-detail-page">
+        <header class="brand-page-header po-detail-header">
+          <div>
+            <a class="detail-back-link" href="/po">Kembali ke Data PO</a>
+            <p class="brand-eyebrow">{{ po.company_code }} · Detail Purchase Order</p>
+            <h1>{{ po.po_number }}</h1>
+          </div>
+          <div class="detail-header-actions">
+            <a class="brand-secondary-button" href="/po/{{ po.id }}/edit">Edit PO</a>
+          </div>
+        </header>
+        {% if error %}<div class="form-message form-message-error" role="alert">{{ error }}</div>{% endif %}
+        <section class="brand-card po-summary-card">
+          <div class="brand-section-heading">
+            <div><h2>Ringkasan Pencetakan</h2><p>Status seluruh Surat Jalan pada PO ini.</p></div>
+            <span class="brand-status-neutral">{{ stats.status }}</span>
+          </div>
+          <div class="po-summary-grid">
+            <div><span>Total SJ</span><strong>{{ stats.total_count }}</strong></div>
+            <div><span>Sudah Dicetak</span><strong>{{ stats.printed_count }}</strong><small>{{ stats.printed_percentage }}%</small></div>
+            <div><span>Belum Dicetak</span><strong>{{ stats.not_printed_count }}</strong><small>{{ stats.not_printed_percentage }}%</small></div>
+            <div><span>Total Item</span><strong>{{ stats.total_item_count }}</strong></div>
+          </div>
+          <div class="po-summary-progress">
+            <span>Progres Keseluruhan</span><strong>{{ stats.printed_percentage }}%</strong>
+            <div class="brand-progress" role="progressbar" aria-valuenow="{{ stats.printed_percentage }}" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </section>
+        <section class="brand-card po-notes-card">
+          <div class="po-notes-toolbar">
+            <div class="brand-section-heading">
+              <div><h2>Surat Jalan ({{ po.dn_count }})</h2><p>Cari dan kelola Surat Jalan dalam PO ini.</p></div>
+            </div>
+            <form method="get" action="/po/{{ po.id }}">
+              <label>Pencarian <input type="text" name="q" placeholder="Cari cabang, nomor PO, perusahaan, atau kode unik" value="{{ q }}"></label>
+              <label>Status cetak
+                <select name="status">
+                  <option value="all" {% if status == "all" %}selected{% endif %}>Semua</option>
+                  <option value="not-printed" {% if status == "not-printed" %}selected{% endif %}>Belum Dicetak</option>
+                  <option value="printed" {% if status == "printed" %}selected{% endif %}>Sudah Dicetak</option>
+                </select>
+              </label>
+              <button type="submit" class="brand-primary-button">Cari</button>
+            </form>
+          </div>
+          {% if not has_delivery_notes %}
+          <div class="brand-empty-state">
+            <h3>Data tidak ditemukan</h3>
+            <p>Tidak ada surat jalan yang cocok dengan pencarian Anda.</p>
+          </div>
+          {% else %}
+          <div class="brand-table-wrap">
+            <table class="brand-table delivery-note-list-table">
+              <thead><tr><th scope="col">Kode Unik</th><th scope="col">Nomor Surat Jalan</th><th scope="col">Cabang</th><th scope="col">Status</th><th scope="col">Diperbarui</th><th scope="col">Aksi</th></tr></thead>
+              <tbody>
+                {% for dn in delivery_notes %}
+                <tr>
+                  <td>{{ dn.unique_code }}</td>
+                  <td>{{ dn.document_number | default("-", true) }}</td>
+                  <td>{{ dn.branch_name }}<div>{{ dn.item_count }} barang</div></td>
+                  <td><span class="{{ dn.print_status_class }}">{{ dn.print_status_label }}</span></td>
+                  <td>{{ dn.updated_at_label }}</td>
+                  <td>
+                    <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}/preview">Preview</a>
+                    <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}">Buka</a>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+          <nav class="pagination" aria-label="Pagination">
+            <p>Halaman {{ page }} dari {{ total_pages }}</p>
+            <div class="pagination-controls">
+              {% if has_prev %}<a class="brand-secondary-button" href="/po/{{ po.id }}?page={{ prev_page }}&amp;limit={{ limit }}&amp;q={{ q }}&amp;status={{ status }}">Sebelumnya</a>{% else %}<span class="brand-secondary-button pagination-disabled">Sebelumnya</span>{% endif %}
+              {% if has_next %}<a class="brand-secondary-button" href="/po/{{ po.id }}?page={{ next_page }}&amp;limit={{ limit }}&amp;q={{ q }}&amp;status={{ status }}">Selanjutnya</a>{% else %}<span class="brand-secondary-button pagination-disabled">Selanjutnya</span>{% endif %}
+            </div>
+          </nav>
+        </section>
+        <section class="brand-card po-delete-card">
+          <h2>Hapus Data PO</h2>
+          <p>Tindakan permanen. Hapus seluruh data PO, surat jalan, dan barang di dalamnya.</p>
+          <form method="post" action="/po/delete" class="delete-form">
+            <input type="hidden" name="id" value="{{ po.id }}">
+            <input type="hidden" name="expectedUpdatedAt" value="{{ po.updated_at_iso }}">
+            <div class="form-field">
+              <label for="confirmationPoNumber">Ketik nomor PO berikut untuk melanjutkan: {{ po.po_number }}</label>
+              <input id="confirmationPoNumber" name="confirmationPoNumber" type="text" placeholder="Masukkan nomor PO secara persis" autocomplete="off" required>
+            </div>
+            <label class="delete-acknowledgment">
+              <input type="checkbox" name="acknowledgment" value="true">
+              <span>Saya memahami seluruh data PO akan dihapus secara permanen.</span>
+            </label>
+            <div class="form-field">
+              <label for="deletionReason">Alasan penghapusan (opsional)</label>
+              <input id="deletionReason" name="deletionReason" type="text">
+            </div>
+            <div class="form-actions">
+              <a class="brand-secondary-button" href="/po">Batal</a>
+              <button type="submit" class="brand-danger-button">Hapus Data PO</button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

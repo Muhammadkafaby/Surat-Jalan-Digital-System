@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {# Title block: `{% block title %}...{% endblock %}`. Default mirrors app/layout.tsx metadata default. #}
+  <title>{% block title %}Sistem Surat Jalan{% endblock %}</title>
+  <meta name="description" content="Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order." />
+  <link rel="stylesheet" href="/static/globals.css" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="antialiased bg-gray-50">
+  {# Content block: `{% block content %}...{% endblock %}` — page body. Workspace pages wrap in partials/layout.html via their own template. #}
+  {% block content %}{% endblock %}
+  {% block scripts %}{% endblock %}
+</body>
+</html>

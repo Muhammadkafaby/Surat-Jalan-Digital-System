@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block title %}Surat Jalan - Detail{% endblock %}
+{% block content %}
+<div class="application-shell" data-app-shell>
+  {% include "partials/sidebar.html" %}
+  <div class="application-workspace" data-app-content>
+    {% include "partials/header.html" %}
+    <main class="application-main" data-app-main>
+      <div class="brand-page delivery-detail-page">
+        <header class="brand-page-header" aria-labelledby="page-title">
+          <div>
+            <a class="detail-back-link" href="/po/{{ dn.purchase_order_id }}">Kembali ke PO</a>
+            <p class="brand-eyebrow">{{ dn.unique_code }} · Surat Jalan</p>
+            <h1 id="page-title">Detail Surat Jalan</h1>
+            <p>Informasi detail surat jalan dan daftar barang.</p>
+          </div>
+          <div class="detail-header-actions">
+            <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}/edit">Edit Data</a>
+            <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}/preview">Lihat Preview</a>
+            <a class="brand-primary-button" href="/api/delivery-notes/{{ dn.id }}/pdf">Download PDF</a>
+          </div>
+        </header>
+        <section class="brand-card detail-information-card">
+          <div class="brand-section-heading"><h2>Informasi Utama</h2><p>Data surat jalan yang akan dicetak.</p></div>
+          <dl class="detail-information-grid">
+            <div><dt>Kode Unik</dt><dd>{{ dn.unique_code }}</dd></div>
+            <div><dt>Nomor Surat Jalan</dt><dd>{{ dn.document_number | default("-", true) }}</dd></div>
+            <div><dt>Tanggal Surat Jalan</dt><dd>{{ dn.document_date_label | default("-", true) }}</dd></div>
+            <div><dt>Nama Cabang</dt><dd>{{ dn.branch_name }}</dd></div>
+            <div><dt>Perusahaan Penerima</dt><dd>{{ dn.recipient_company_name }}</dd></div>
+            <div><dt>Kode Perusahaan</dt><dd>{{ po.company_code }}</dd></div>
+            <div><dt>Nomor PO</dt><dd>{{ po.po_number }}</dd></div>
+            <div><dt>Kendaraan</dt><dd>{{ dn.vehicle_name | default("-", true) }}</dd></div>
+            <div><dt>Nomor Kendaraan</dt><dd>{{ dn.vehicle_number | default("-", true) }}</dd></div>
+            <div><dt>Nomor PO Tambahan</dt><dd>{{ dn.additional_po_number | default("-", true) }}</dd></div>
+            <div><dt>Nama Penerima</dt><dd>{{ dn.recipient_name | default("-", true) }}</dd></div>
+          </dl>
+        </section>
+        <section class="brand-card detail-items-card">
+          <div class="brand-section-heading"><h2>Daftar Barang</h2></div>
+          {% if not has_items %}
+          <p>Data tidak ditemukan</p>
+          {% else %}
+          <div class="brand-table-wrap">
+            <table class="brand-table detail-items-table">
+              <thead><tr><th>Kuantitas</th><th>Satuan</th><th>Nama Barang</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                {% for item in items %}
+                <tr><td>{{ item.quantity }}</td><td>{{ item.unit | default("-", true) }}</td><td>{{ item.display_product_name }}</td><td>{{ item.description | default("-", true) }}</td></tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% endif %}
+        </section>
+        <section class="brand-card audit-card">
+          <div class="brand-section-heading">
+            <div><h2>Audit &amp; Status Cetak</h2><p>Riwayat dokumen tersimpan oleh sistem.</p></div>
+            <span class="list-icon" aria-hidden="true"></span>
+          </div>
+          <dl class="audit-grid">
+            <div><dt>Dibuat pada</dt><dd>{{ dn.created_at_label }}</dd></div>
+            <div><dt>Terakhir diperbarui</dt><dd>{{ dn.updated_at_label }}</dd></div>
+            <div><dt>Status Cetak</dt><dd><span class="{{ dn.print_status_class }}">{{ dn.print_status_label }}</span></dd></div>
+            <div><dt>Pertama dicetak</dt><dd>{{ dn.first_printed_at_label | default("Belum pernah dicetak", true) }}</dd></div>
+            <div><dt>Terakhir dicetak</dt><dd>{{ dn.last_printed_at_label | default("-", true) }}</dd></div>
+            <div><dt>Jumlah cetak</dt><dd>{{ dn.print_count }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}

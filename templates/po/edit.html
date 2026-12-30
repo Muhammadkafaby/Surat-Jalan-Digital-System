@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% block title %}Edit PO - Sistem Surat Jalan{% endblock %}
+{% block content %}
+<div class="application-shell" data-app-shell>
+  {% include "partials/sidebar.html" %}
+  <div class="application-workspace" data-app-content>
+    {% include "partials/header.html" %}
+    <main class="application-main" data-app-main>
+      <div class="brand-page po-edit-page">
+        <header class="brand-page-header">
+          <div>
+            <a class="detail-back-link" href="/po/{{ po.id }}">Kembali ke Data PO</a>
+            <p class="brand-eyebrow">{{ po.company_code }} · Edit Purchase Order</p>
+            <h1>Edit PO</h1>
+          </div>
+        </header>
+        {% if error %}<div class="form-message form-message-error" role="alert">{{ error }}</div>{% endif %}
+        <div class="form-warning" role="note">
+          <p>Perubahan akan diterapkan pada <strong>{{ po.dn_count }} surat jalan</strong> di PO ini. Surat jalan berstatus "Sudah Dicetak" akan kembali menjadi "Belum Dicetak", sementara audit waktu dan jumlah cetak tetap dipertahankan.</p>
+        </div>
+        <form method="post" action="/po/{{ po.id }}/edit">
+          <input type="hidden" name="expectedUpdatedAt" value="{{ po.updated_at_iso }}">
+          <div class="brand-form-grid">
+            <div class="form-field">
+              <label for="poNumber">Nomor PO</label>
+              <input id="poNumber" name="poNumber" type="text" value="{{ po.po_number }}" required>
+            </div>
+            <div class="form-field">
+              <label for="period">Periode</label>
+              <input id="period" name="period" type="text" value="{{ po.period | default("", true) }}">
+            </div>
+            <div class="form-field">
+              <label for="companyCode">Kode Perusahaan</label>
+              <input id="companyCode" name="companyCode" type="text" value="{{ po.company_code }}" required>
+            </div>
+            <div class="form-field">
+              <label for="companyName">Nama Perusahaan</label>
+              <input id="companyName" name="companyName" type="text" value="{{ po.company_name }}" required>
+            </div>
+          </div>
+          <div class="form-actions">
+            <a class="brand-secondary-button" href="/po/{{ po.id }}">Batal</a>
+            <button type="submit" class="brand-primary-button">Simpan Perubahan</button>
+          </div>
+        </form>
+      </div>
+    </main>
+  </div>
+</div>
+{% endblock %}
