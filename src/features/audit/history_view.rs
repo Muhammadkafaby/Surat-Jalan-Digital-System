@@ -142,7 +142,6 @@ fn HistoryPage(
                     view! {
                         <div class="brand-empty-state history-empty-state">
                             <div>
-                                <span class="empty-icon-tile"></span>
                                 <h3>"Tidak ada aktivitas"</h3>
                                 <p>"Belum ada catatan audit, atau tidak ada yang cocok dengan filter yang dipilih. Coba ubah kata kunci atau reset filter."</p>
                             </div>

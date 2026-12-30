@@ -134,7 +134,6 @@ fn RecycleBinPage(
                             view! {
                                 <div class="brand-empty-state">
                                     <div>
-                                        <span class="empty-icon-tile"></span>
                                         <h3>"Tidak ada Purchase Order di Recycle Bin"</h3>
                                         <p>"Tidak ada data yang cocok dengan kriteria ini."</p>
                                     </div>
@@ -222,7 +221,6 @@ fn RecycleBinPage(
                             view! {
                                 <div class="brand-empty-state">
                                     <div>
-                                        <span class="empty-icon-tile"></span>
                                         <h3>"Tidak ada Surat Jalan di Recycle Bin"</h3>
                                         <p>"Tidak ada data yang cocok dengan kriteria ini."</p>
                                     </div>
@@ -406,6 +404,7 @@ mod tests {
             None,
         );
         assert!(html.contains("Tidak ada Surat Jalan di Recycle Bin"), "missing empty state: {html}");
+        assert!(!html.contains("empty-icon-tile"), "empty icon tile span should not be rendered: {html}");
         assert!(html.contains(r#"value="delivery-note""#), "missing tab filter field: {html}");
         assert!(!html.contains("{{"), "raw template syntax remains: {html}");
         assert!(!html.contains("{%"), "raw template syntax remains: {html}");
