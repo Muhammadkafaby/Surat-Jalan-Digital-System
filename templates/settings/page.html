@@ -16,9 +16,7 @@
     </div></div>
     <div class="settings-form-wrap">
       <form method="post" action="/settings" class="brand-form">
-        {% if error %}
-        <p class="form-message form-message-error" role="alert">{{ error }}</p>
-        {% endif %}
+        {% if error %}<div class="form-message form-message-error" role="alert">{{ error }}</div>{% endif %}
         {% if success %}
         <p class="form-message form-message-success" role="status">{{ success }}</p>
         {% endif %}
@@ -34,8 +32,11 @@
           <label for="confirmPassword">Konfirmasi password baru</label>
           <input autocomplete="new-password" class="brand-input" id="confirmPassword" name="confirmPassword" required type="password">
         </div>
-        <p class="password-help">Gunakan minimal 12 karakter. Setelah password berubah, seluruh session lain akan dicabut.</p>
-        <button class="brand-primary-button" type="submit">Ubah Password</button>
+        <p class="field-help">Gunakan minimal 12 karakter. Setelah password berubah, seluruh session lain akan dicabut.</p>
+        <div class="form-actions">
+          <a class="brand-secondary-button" href="/settings">Muat Ulang</a>
+          <button class="brand-primary-button" type="submit">Ubah Password</button>
+        </div>
       </form>
     </div>
   </section>

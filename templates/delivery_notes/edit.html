@@ -27,12 +27,12 @@
               <div class="form-field">
                 <label for="documentDate">Tanggal Surat Jalan</label>
                 <input id="documentDate" name="documentDate" type="date" value="{{ dn.document_date }}">
-                <p class="document-date-help">Gunakan Tanggal Realtime</p>
+                <p class="field-help">Gunakan Tanggal Realtime</p>
               </div>
               <div class="form-field">
                 <label for="poNumber">Nomor PO</label>
                 <input id="poNumber" name="poNumber" type="text" value="{{ po_number }}" required>
-                <p class="document-date-help">Nomor PO diubah melalui halaman Edit PO agar seluruh surat jalan tetap konsisten.</p>
+                <p class="field-help">Nomor PO diubah melalui halaman Edit PO agar seluruh surat jalan tetap konsisten.</p>
               </div>
             </div>
           </section>
@@ -88,16 +88,16 @@
                   {% endfor %}
                   <tr>
                     <td>Baru<input type="hidden" name="item_new_0_id" value=""><input type="hidden" name="item_new_0_sort_order" value="999"></td>
-                    <td><input type="number" step="0.001" name="item_new_0_quantity" value=""></td>
-                    <td><input type="text" name="item_new_0_unit" value=""></td>
-                    <td><input type="text" name="item_new_0_name" value=""></td>
-                    <td><input type="text" name="item_new_0_description" value=""></td>
+                    <td><input aria-label="Kuantitas barang baru" type="number" step="0.001" name="item_new_0_quantity" value=""></td>
+                    <td><input aria-label="Satuan barang baru" type="text" name="item_new_0_unit" value=""></td>
+                    <td><input aria-label="Nama barang baru" type="text" name="item_new_0_name" value=""></td>
+                    <td><input aria-label="Keterangan barang baru" type="text" name="item_new_0_description" value=""></td>
                     <td></td>
                   </tr>
                 </tbody>
               </table>
             </div>
-            <p class="document-date-help">Barang lain dan urutannya tetap dipertahankan.</p>
+            <p class="field-help">Barang lain dan urutannya tetap dipertahankan.</p>
           </section>
           <div class="form-actions">
             <a class="brand-secondary-button" href="/surat-jalan/{{ dn.id }}">Batal</a>
