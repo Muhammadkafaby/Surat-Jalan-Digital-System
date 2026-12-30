@@ -1,5 +1,7 @@
 pub mod delete_confirmation;
+pub mod detail_view;
 pub mod edit_view;
+pub mod list_view;
 pub mod shared;
 pub mod stats;
 
@@ -11,7 +13,7 @@ use axum::{
 };
 use axum_extra::extract::cookie::CookieJar;
 use serde::Deserialize;
-use serde_json::{json, Value};
+use serde_json::{json};
 use std::collections::HashMap;
 
 use crate::error::AppError;
@@ -242,52 +244,42 @@ pub async fn list_page(
         0
     };
 
-    let items: Vec<Value> = with_stats
+    let items: Vec<list_view::PoListItemView> = with_stats
         .iter()
-        .map(|(po, s)| {
-            json!({
-                "id": po.id,
-                "po_number": po.po_number,
-                "company_code": po.company_code,
-                "company_name": po.company_name,
-                "period": po.period,
-                "updated_at_label": fmt_id_date(&po.updated_at),
-                "total_count": s.total_count,
-                "total_item_count": s.total_item_count,
-                "printed_percentage": fmt_pct(s.printed_percentage),
-                "not_printed_percentage": fmt_pct(s.not_printed_percentage),
-                "status": s.status.as_str(),
-                "status_class": match s.status {
-                    stats::PoStatus::Selesai => "brand-status-success",
-                    stats::PoStatus::DalamProses => "brand-status-progress",
-                    stats::PoStatus::BelumDimulai => "brand-status-warning",
-                    stats::PoStatus::Kosong => "brand-status-neutral",
-                },
-            })
+        .map(|(po, s)| list_view::PoListItemView {
+            id: po.id.clone(),
+            po_number: po.po_number.clone(),
+            company_code: po.company_code.clone(),
+            company_name: po.company_name.clone(),
+            total_count: s.total_count,
+            total_item_count: s.total_item_count,
+            printed_percentage: fmt_pct(s.printed_percentage),
+            not_printed_percentage: fmt_pct(s.not_printed_percentage),
+            status: s.status.as_str().to_string(),
+            status_class: match s.status {
+                stats::PoStatus::Selesai => "brand-status-success".to_string(),
+                stats::PoStatus::DalamProses => "brand-status-progress".to_string(),
+                stats::PoStatus::BelumDimulai => "brand-status-warning".to_string(),
+                stats::PoStatus::Kosong => "brand-status-neutral".to_string(),
+            },
+            updated_at_label: fmt_id_date(&po.updated_at),
         })
         .collect();
 
-    let (nav_items, breadcrumbs) = workspace_shell(&user, "/po");
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "q": search,
-        "status": status,
-        "status_options": ["Semua", "Belum Dimulai", "Dalam Proses", "Selesai", "Kosong"],
-        "show_upload": show_upload,
-        "pos": items,
-        "has_pos": !items.is_empty(),
-        "page": page,
-        "limit": limit,
-        "total": total,
-        "total_pages": total_pages,
-        "prev_page": page - 1,
-        "next_page": page + 1,
-        "has_prev": page > 1,
-        "has_next": page < total_pages,
-    });
-    render(&state, "po/list.html", json_to_value(&view))
+    let (nav_items, breadcrumbs) = crate::features::layout::workspace_context(&user, "/po");
+    let body = list_view::render_po_list_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        search.clone(),
+        status.to_string(),
+        show_upload,
+        items,
+        page,
+        limit,
+        total_pages,
+    );
+    Ok(axum::response::Html(body).into_response())
 }
 
 // ---------- GET /po/{id} ----------
@@ -368,62 +360,52 @@ pub async fn detail_page(
     )
     .await?;
 
-    let dn_items: Vec<Value> = dns
+    let dn_items: Vec<detail_view::PoDetailDn> = dns
         .iter()
-        .map(|d| {
-            json!({
-                "id": d.id,
-                "unique_code": d.unique_code,
-                "document_number": d.document_number,
-                "branch_name": d.branch_name,
-                "recipient_company_name": d.recipient_company_name,
-                "print_status": d.print_status,
-                "print_status_label": if d.print_status == "PRINTED" { "Sudah Dicetak" } else { "Belum Dicetak" },
-                "print_status_class": if d.print_status == "PRINTED" { "badge-success" } else { "badge-neutral" },
-                "updated_at_label": fmt_id_date(&d.updated_at),
-                "item_count": d.item_count,
-            })
+        .map(|d| detail_view::PoDetailDn {
+            id: d.id.clone(),
+            unique_code: d.unique_code.clone(),
+            document_number: d.document_number.clone(),
+            branch_name: d.branch_name.clone(),
+            item_count: d.item_count,
+            print_status_class: if d.print_status == "PRINTED" { "badge-success".to_string() } else { "badge-neutral".to_string() },
+            print_status_label: if d.print_status == "PRINTED" { "Sudah Dicetak".to_string() } else { "Belum Dicetak".to_string() },
+            updated_at_label: fmt_id_date(&d.updated_at),
         })
         .collect();
     let total_pages = if limit > 0 { (total_dns + limit - 1) / limit } else { 0 };
 
-    let (nav_items, breadcrumbs) = workspace_shell(&user, &format!("/po/{id}"));
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "po": {
-            "id": po.id,
-            "po_number": po.po_number,
-            "normalized_po_number": po.normalized_po_number,
-            "company_code": po.company_code,
-            "company_name": po.company_name,
-            "period": po.period,
-            "updated_at_iso": po.updated_at.to_rfc3339(),
-            "dn_count": dn_count_all,
+    let (nav_items, breadcrumbs) = crate::features::layout::workspace_context(&user, &format!("/po/{id}"));
+    let body = detail_view::render_po_detail_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        detail_view::PoDetailData {
+            id: po.id.clone(),
+            po_number: po.po_number.clone(),
+            company_code: po.company_code.clone(),
+            period: po.period.clone(),
+            dn_count: dn_count_all,
+            updated_at_iso: po.updated_at.to_rfc3339(),
         },
-        "stats": {
-            "total_count": pstats.total_count,
-            "printed_count": pstats.printed_count,
-            "not_printed_count": pstats.not_printed_count,
-            "total_item_count": pstats.total_item_count,
-            "printed_percentage": fmt_pct(pstats.printed_percentage),
-            "not_printed_percentage": fmt_pct(pstats.not_printed_percentage),
-            "status": pstats.status.as_str(),
+        detail_view::PoDetailStats {
+            status: pstats.status.as_str().to_string(),
+            total_count: pstats.total_count,
+            printed_count: pstats.printed_count,
+            not_printed_count: pstats.not_printed_count,
+            total_item_count: pstats.total_item_count,
+            printed_percentage: fmt_pct(pstats.printed_percentage),
+            not_printed_percentage: fmt_pct(pstats.not_printed_percentage),
         },
-        "q": search_raw,
-        "status": status_val,
-        "delivery_notes": dn_items,
-        "has_delivery_notes": !dns.is_empty(),
-        "page": page,
-        "limit": limit,
-        "total_pages": total_pages,
-        "prev_page": page - 1,
-        "next_page": page + 1,
-        "has_prev": page > 1,
-        "has_next": page < total_pages,
-    });
-    render(&state, "po/detail.html", json_to_value(&view))
+        search_raw.clone(),
+        status_val.clone(),
+        dn_items,
+        page,
+        limit,
+        total_pages,
+        None,
+    );
+    Ok(axum::response::Html(body).into_response())
 }
 
 // ---------- GET /po/{id}/edit ----------

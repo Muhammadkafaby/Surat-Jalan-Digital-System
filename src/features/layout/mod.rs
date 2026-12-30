@@ -10,7 +10,7 @@
 use axum::extract::State;
 use axum_extra::extract::cookie::CookieJar;
 use axum::response::{IntoResponse, Redirect, Response};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::auth;
 use crate::error::AppError;
@@ -39,7 +39,7 @@ pub fn path_label(segment: &str) -> &str {
     }
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct NavItemView {
     pub name: String,
     pub href: String,
@@ -47,7 +47,7 @@ pub struct NavItemView {
     pub icon_svg: &'static str,
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct CrumbView {
     pub title: String,
     pub href: String,
@@ -129,6 +129,8 @@ fn nav_icon(href: &str) -> &'static str {
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new()
 }
+
+pub mod layout_view;
 
 #[cfg(test)]
 mod tests {

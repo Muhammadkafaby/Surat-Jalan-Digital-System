@@ -1,3 +1,6 @@
+pub mod detail_view;
+pub mod edit_view;
+pub mod list_view;
 pub mod print_audit;
 
 use axum::{
@@ -243,45 +246,32 @@ pub async fn list_page(
     )
     .await?;
     let total_pages = if limit > 0 { (total + limit - 1) / limit } else { 0 };
-    let items: Vec<Value> = rows
+    let items: Vec<list_view::DnListItemView> = rows
         .iter()
-        .map(|d| {
-            json!({
-                "id": d.id,
-                "unique_code": d.unique_code,
-                "document_number": d.document_number,
-                "branch_name": d.branch_name,
-                "recipient_company_name": d.recipient_company_name,
-                "print_status": d.print_status,
-                "print_status_label": if d.print_status == "PRINTED" { "Sudah Dicetak" } else { "Belum Dicetak" },
-                "print_status_class": if d.print_status == "PRINTED" { "badge-success" } else { "badge-neutral" },
-                "updated_at_label": fmt_id_date(&d.updated_at),
-                "po_number": d.po_number,
-                "company_code": d.company_code,
-                "company_name": d.company_name,
-                "item_count": d.item_count,
-            })
+        .map(|d| list_view::DnListItemView {
+            id: d.id.clone(),
+            unique_code: d.unique_code.clone(),
+            po_number: d.po_number.clone(),
+            company_name: d.company_name.clone(),
+            branch_name: d.branch_name.clone(),
+            print_status_class: if d.print_status == "PRINTED" { "badge-success".to_string() } else { "badge-neutral".to_string() },
+            print_status_label: if d.print_status == "PRINTED" { "Sudah Dicetak".to_string() } else { "Belum Dicetak".to_string() },
+            updated_at_label: fmt_id_date(&d.updated_at),
         })
         .collect();
-    let (nav_items, breadcrumbs) = workspace_shell(&user, "/surat-jalan");
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "q": search,
-        "status": status_val,
-        "delivery_notes": items,
-        "has_delivery_notes": !rows.is_empty(),
-        "has_filter": !search.trim().is_empty() || status_val != "all",
-        "page": page,
-        "limit": limit,
-        "total_pages": total_pages,
-        "prev_page": page - 1,
-        "next_page": page + 1,
-        "has_prev": page > 1,
-        "has_next": page < total_pages,
-    });
-    render(&state, "delivery_notes/list.html", view)
+    let (nav_items, breadcrumbs) = crate::features::layout::workspace_context(&user, "/surat-jalan");
+    let body = list_view::render_dn_list_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        search.clone(),
+        status_val.clone(),
+        items,
+        page,
+        limit,
+        total_pages,
+    );
+    Ok(axum::response::Html(body).into_response())
 }
 
 // ---------- GET /surat-jalan/{id} ----------
@@ -308,56 +298,48 @@ pub async fn detail_page(
         None => return Err(AppError::NotFound("Not Found".to_string())),
     };
     let items = load_dn_items(&state.pool, &id).await?;
-    let has_downloaded = has_pdf_export(&state.pool, &id).await?;
-    let item_views: Vec<Value> = items
+    let _has_downloaded = has_pdf_export(&state.pool, &id).await?;
+    let item_views: Vec<detail_view::DnDetailItem> = items
         .iter()
-        .map(|i| {
-            json!({
-                "quantity": i.quantity.to_string(),
-                "unit": i.unit,
-                "display_product_name": i.display_product_name,
-                "description": i.description,
-            })
+        .map(|i| detail_view::DnDetailItem {
+            quantity: i.quantity.to_string(),
+            unit: i.unit.clone(),
+            display_product_name: i.display_product_name.clone(),
+            description: i.description.clone(),
         })
         .collect();
-    let (nav_items, breadcrumbs) = workspace_shell(&user, &format!("/surat-jalan/{id}"));
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "has_been_downloaded": has_downloaded,
-        "dn": {
-            "id": dn.id,
-            "purchase_order_id": dn.purchase_order_id,
-            "unique_code": dn.unique_code,
-            "document_number": dn.document_number,
-            "document_date_label": dn.document_date.as_ref().map(|d| fmt_id_date(d)),
-            "recipient_company_name": dn.recipient_company_name,
-            "branch_name": dn.branch_name,
-            "vehicle_name": dn.vehicle_name,
-            "vehicle_number": dn.vehicle_number,
-            "additional_po_number": dn.additional_po_number,
-            "recipient_name": dn.recipient_name,
-            "print_status": dn.print_status,
-            "print_status_label": if dn.print_status == "PRINTED" { "Sudah Dicetak" } else { "Belum Dicetak" },
-            "print_status_class": if dn.print_status == "PRINTED" { "badge-success" } else { "badge-neutral" },
-            "created_at_label": fmt_id_datetime(&dn.created_at),
-            "updated_at_label": fmt_id_datetime(&dn.updated_at),
-            "first_printed_at_label": dn.first_printed_at.as_ref().map(|d| fmt_id_datetime(d)),
-            "last_printed_at_label": dn.last_printed_at.as_ref().map(|d| fmt_id_datetime(d)),
-            "print_count": dn.print_count,
-            "updated_at_iso": dn.updated_at.to_rfc3339(),
+    let (nav_items, breadcrumbs) = crate::features::layout::workspace_context(&user, &format!("/surat-jalan/{id}"));
+    let body = detail_view::render_dn_detail_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        detail_view::DnDetailData {
+            id: dn.id.clone(),
+            purchase_order_id: dn.purchase_order_id.clone(),
+            unique_code: dn.unique_code.clone(),
+            document_number: dn.document_number.clone(),
+            document_date_label: dn.document_date.as_ref().map(|d| fmt_id_date(d)),
+            recipient_company_name: dn.recipient_company_name.clone(),
+            branch_name: dn.branch_name.clone(),
+            vehicle_name: dn.vehicle_name.clone(),
+            vehicle_number: dn.vehicle_number.clone(),
+            additional_po_number: dn.additional_po_number.clone(),
+            recipient_name: dn.recipient_name.clone(),
+            print_status_class: if dn.print_status == "PRINTED" { "badge-success".to_string() } else { "badge-neutral".to_string() },
+            print_status_label: if dn.print_status == "PRINTED" { "Sudah Dicetak".to_string() } else { "Belum Dicetak".to_string() },
+            created_at_label: fmt_id_datetime(&dn.created_at),
+            updated_at_label: fmt_id_datetime(&dn.updated_at),
+            first_printed_at_label: dn.first_printed_at.as_ref().map(|d| fmt_id_datetime(d)),
+            last_printed_at_label: dn.last_printed_at.as_ref().map(|d| fmt_id_datetime(d)),
+            print_count: dn.print_count as i64,
         },
-        "po": {
-            "id": po.id,
-            "po_number": po.po_number,
-            "company_code": po.company_code,
-            "company_name": po.company_name,
+        detail_view::DnDetailPo {
+            company_code: po.company_code.clone(),
+            po_number: po.po_number.clone(),
         },
-        "items": item_views,
-        "has_items": !items.is_empty(),
-    });
-    render(&state, "delivery_notes/detail.html", view)
+        item_views,
+    );
+    Ok(axum::response::Html(body).into_response())
 }
 
 // ---------- GET /surat-jalan/{id}/edit ----------
@@ -385,47 +367,43 @@ pub async fn edit_page(
         None => return Err(AppError::NotFound("Not Found".to_string())),
     };
     let items = load_dn_items(&state.pool, &id).await?;
-    let item_views: Vec<Value> = items
+    let item_views: Vec<edit_view::DnEditItem> = items
         .iter()
         .enumerate()
-        .map(|(idx, i)| {
-            json!({
-                "idx": idx,
-                "id": i.id,
-                "quantity": i.quantity.to_string(),
-                "unit": i.unit.clone().unwrap_or_default(),
-                "display_product_name": i.display_product_name,
-                "description": i.description.clone().unwrap_or_default(),
-                "sort_order": i.sort_order,
-            })
+        .map(|(idx, i)| edit_view::DnEditItem {
+            idx,
+            id: i.id.clone(),
+            quantity: i.quantity.to_string(),
+            unit: i.unit.clone().unwrap_or_default(),
+            display_product_name: i.display_product_name.clone(),
+            description: i.description.clone().unwrap_or_default(),
+            sort_order: i.sort_order as i64,
         })
         .collect();
     let error = q.get("error").cloned();
-    let (nav_items, breadcrumbs) = workspace_shell(&user, &format!("/surat-jalan/{id}/edit"));
-    let view = json!({
-        "user_name": user.username,
-        "nav_items": nav_items,
-        "breadcrumbs": breadcrumbs,
-        "error": error,
-        "dn": {
-            "id": dn.id,
-            "document_number": dn.document_number.unwrap_or_default(),
-            "document_date": dn.document_date.as_ref().map(|d| fmt_id_date_key(d)).unwrap_or_default(),
-            "recipient_company_name": dn.recipient_company_name,
-            "branch_name": dn.branch_name,
-            "recipient_name": dn.recipient_name.unwrap_or_default(),
-            "vehicle_name": dn.vehicle_name.unwrap_or_default(),
-            "vehicle_number": dn.vehicle_number.unwrap_or_default(),
-            "additional_po_number": dn.additional_po_number.unwrap_or_default(),
-            "updated_at_iso": dn.updated_at.to_rfc3339(),
+    let (nav_items, breadcrumbs) = crate::features::layout::workspace_context(&user, &format!("/surat-jalan/{id}/edit"));
+    let body = edit_view::render_dn_edit_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        edit_view::DnEditData {
+            id: dn.id.clone(),
+            document_number: dn.document_number.clone().unwrap_or_default(),
+            document_date: dn.document_date.as_ref().map(|d| fmt_id_date_key(d)).unwrap_or_default(),
+            recipient_company_name: dn.recipient_company_name.clone(),
+            branch_name: dn.branch_name.clone(),
+            recipient_name: dn.recipient_name.clone().unwrap_or_default(),
+            vehicle_name: dn.vehicle_name.clone().unwrap_or_default(),
+            vehicle_number: dn.vehicle_number.clone().unwrap_or_default(),
+            additional_po_number: dn.additional_po_number.clone().unwrap_or_default(),
+            updated_at_iso: dn.updated_at.to_rfc3339(),
         },
-        "po_number": po.po_number,
-        "items": item_views,
-    });
-    render(&state, "delivery_notes/edit.html", view)
+        po.po_number.clone(),
+        item_views,
+        error,
+    );
+    Ok(axum::response::Html(body).into_response())
 }
-
-// ---------- DN update service (port of services/index.ts#updateDeliveryNote) ----------
 
 #[derive(Debug, Clone)]
 pub struct DnItemInput {

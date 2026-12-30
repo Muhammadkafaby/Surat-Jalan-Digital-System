@@ -13,13 +13,14 @@ use axum::{
     response::{Html, IntoResponse, Redirect, Response},
     routing::get,
 };
-use minijinja::context;
 use serde::Serialize;
 
 use crate::error::AppError;
 use crate::features::layout;
 use crate::features::po::stats::calculate_po_stats;
 use crate::state::AppState;
+
+pub mod view;
 
 pub fn router() -> axum::Router<AppState> {
     axum::Router::new().route("/dashboard", get(dashboard_page))
@@ -169,53 +170,17 @@ pub async fn dashboard_page(
 
     let (nav_items, breadcrumbs) = layout::workspace_context(&user, "/dashboard");
 
-    let tmpl = state
-        .templates
-        .get_template("dashboard/index.html")
-        .map_err(|e| AppError::Internal(e.to_string()))?;
-    // minijinja built without `serde` feature (Cargo: features=["json"] only,
-    // feature cannot be added here — do not touch Cargo.toml): build Value
-    // via from_pairs/from_object-free mapping from serde_json.
-    fn json_to_value(v: &serde_json::Value) -> minijinja::Value {
-        match v {
-            serde_json::Value::Null => minijinja::Value::UNDEFINED,
-            serde_json::Value::Bool(b) => minijinja::Value::from(*b),
-            serde_json::Value::Number(n) => {
-                if let Some(i) = n.as_i64() {
-                    minijinja::Value::from(i)
-                } else if let Some(u) = n.as_u64() {
-                    minijinja::Value::from(u)
-                } else {
-                    minijinja::Value::from(n.as_f64().unwrap_or(0.0))
-                }
-            }
-            serde_json::Value::String(s) => minijinja::Value::from(s.clone()),
-            serde_json::Value::Array(items) => {
-                minijinja::Value::from(items.iter().map(json_to_value).collect::<Vec<_>>())
-            }
-            serde_json::Value::Object(map) => minijinja::Value::from_pairs(
-                map.iter().map(|(k, val)| (k.clone(), json_to_value(val))),
-            ),
-        }
-    }
-    let to_value = json_to_value;
-    let nav_json = serde_json::to_value(&nav_items).unwrap_or(serde_json::Value::Null);
-    let crumbs_json = serde_json::to_value(&breadcrumbs).unwrap_or(serde_json::Value::Null);
-    let recent_json = serde_json::to_value(&recent_pos).unwrap_or(serde_json::Value::Null);
-    let pending_json = serde_json::to_value(&pending_pos).unwrap_or(serde_json::Value::Null);
-    let html = tmpl
-        .render(context! {
-            user_name => minijinja::Value::from(user.username.as_str()),
-            nav_items => to_value(&nav_json),
-            breadcrumbs => to_value(&crumbs_json),
-            total_po => total_po,
-            total_sj => total_sj,
-            printed_sj => printed_sj,
-            not_printed_sj => not_printed_sj,
-            progress_percentage => progress_percentage,
-            recent_pos => to_value(&recent_json),
-            pending_pos => to_value(&pending_json),
-        })
-        .map_err(|e| AppError::Internal(e.to_string()))?;
+    let html = view::render_dashboard_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        total_po,
+        total_sj,
+        printed_sj,
+        not_printed_sj,
+        progress_percentage,
+        recent_pos,
+        pending_pos,
+    );
     Ok(Html(html).into_response())
 }
