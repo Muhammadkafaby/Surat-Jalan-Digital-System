@@ -7,6 +7,8 @@
 
 use leptos::prelude::*;
 
+use crate::features::offline::{PWA_HEAD, PWA_SCRIPT};
+
 /// Page-specific style copied from `static/globals.css` rules used only here.
 const CSS: &str = r#"
 .settings-card{max-width:720px}
@@ -77,7 +79,7 @@ pub fn SettingsPage(username: String, error: String, success: String) -> impl In
 /// Full HTML document for `GET /settings` and failed `POST /settings`.
 pub fn render_settings_page(username: String, error: String, success: String) -> String {
     format!(
-        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Pengaturan Akun</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/><style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}</body></html>",
+        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Pengaturan Akun</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/>{PWA_HEAD}<style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}{PWA_SCRIPT}</body></html>",
         SettingsPage(SettingsPageProps { username, error, success }).to_html()
     )
 }

@@ -9,6 +9,8 @@
 
 use leptos::prelude::*;
 
+use crate::features::offline::{PWA_HEAD, PWA_SCRIPT};
+
 /// Page-specific style; shared classes live in `/static/globals.css`.
 const CSS: &str = r#"
 .form-message{border-radius:12px;padding:12px 14px;font-size:.9rem;line-height:1.5}
@@ -217,7 +219,7 @@ pub fn render_po_edit_page(
     error: Option<String>,
 ) -> String {
     format!(
-        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Edit PO - Sistem Surat Jalan</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/><style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}</body></html>",
+        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Edit PO - Sistem Surat Jalan</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/>{PWA_HEAD}<style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}{PWA_SCRIPT}</body></html>",
         PoEditPage(PoEditPageProps { user_name, nav_items, breadcrumbs, po, error }).to_html()
     )
 }

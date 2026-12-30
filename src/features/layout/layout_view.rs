@@ -9,6 +9,8 @@
 
 use leptos::prelude::*;
 
+use crate::features::offline::{PWA_HEAD, PWA_SCRIPT};
+
 use super::{CrumbView, NavItemView};
 
 #[component]
@@ -270,7 +272,7 @@ pub fn render_workspace_page(
     })
     .to_html();
     format!(
-        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>{title}</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/><style>{css}</style></head><body class=\"antialiased bg-gray-50\">{shell_html}{SIDEBAR_SCRIPT}</body></html>"
+        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>{title}</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/>{PWA_HEAD}<style>{css}</style></head><body class=\"antialiased bg-gray-50\">{shell_html}{SIDEBAR_SCRIPT}{PWA_SCRIPT}</body></html>"
     )
 }
 
@@ -321,6 +323,8 @@ mod tests {
         assert!(html.contains("isi"), "missing body: {html}");
         assert!(html.contains("<svg aria-hidden=\"true\""), "icons must render as SVG nodes: {html}");
         assert!(!html.contains("&lt;svg"), "raw SVG markup leaked as text: {html}");
+        assert!(html.contains("/manifest.webmanifest"), "missing manifest link: {html}");
+        assert!(html.contains("navigator.serviceWorker.register('/sw.js')"), "missing sw registration: {html}");
         assert!(!html.contains("{{"), "raw template syntax remains: {html}");
         assert!(!html.contains("{%"), "raw template syntax remains: {html}");
     }

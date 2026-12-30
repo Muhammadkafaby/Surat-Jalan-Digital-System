@@ -11,6 +11,7 @@ pub mod dashboard;
 pub mod health;
 pub mod imports;
 pub mod layout;
+pub mod offline;
 pub mod recycle_bin;
 pub mod settings;
 
@@ -26,6 +27,7 @@ pub fn router() -> axum::Router<crate::state::AppState> {
         .merge(delivery_notes::router())
         .merge(audit::router())
         .merge(recycle_bin::router())
+        .merge(offline::router())
 }
 
 #[cfg(test)]

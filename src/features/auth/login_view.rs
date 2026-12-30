@@ -10,6 +10,8 @@
 
 use leptos::prelude::*;
 
+use crate::features::offline::{PWA_HEAD, PWA_SCRIPT};
+
 pub use super::schemas::LOGIN_EMPTY_ERROR;
 
 /// Inline styles ported verbatim from the PoC (`<style>{CSS}</style>`).
@@ -131,7 +133,7 @@ pub fn LoginPage(error: Option<String>, username: String) -> impl IntoView {
 /// re-renders, ported from the PoC `render_login`.
 pub fn render_login_page(error: Option<String>, username: String) -> String {
     format!(
-        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><title>Login - Sistem Surat Jalan</title><style>{CSS}</style></head><body>{}</body></html>",
+        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Login - Sistem Surat Jalan</title>{PWA_HEAD}<style>{CSS}</style></head><body>{}{PWA_SCRIPT}</body></html>",
         LoginPage(LoginPageProps { error, username }).to_html()
     )
 }
@@ -155,6 +157,8 @@ mod tests {
         assert!(html.contains(r#"value="budi""#), "username not refilled: {html}");
         assert!(html.contains("data-toggle-password"), "missing toggle: {html}");
         assert!(html.contains("Sembunyikan password"), "toggle JS missing: {html}");
+        assert!(html.contains("/manifest.webmanifest"), "manifest link missing: {html}");
+        assert!(html.contains("navigator.serviceWorker.register('/sw.js')"), "sw registration missing: {html}");
         assert!(!html.contains("{{"), "unrendered template syntax: {html}");
 
         let plain = render_login_page(None, String::new());

@@ -7,6 +7,8 @@
 
 use leptos::prelude::*;
 
+use crate::features::offline::{PWA_HEAD, PWA_SCRIPT};
+
 /// Page-specific style copied from `static/globals.css` rules used only here.
 const CSS: &str = r#"
 .form-message-error{border:1px solid #f0c2c5;background:var(--danger-soft);color:var(--danger)}
@@ -223,7 +225,7 @@ pub fn render_upload_page(
     error_message: Option<String>,
 ) -> String {
     format!(
-        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Upload Excel PO - Sistem Surat Jalan</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/><style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}</body></html>",
+        "<!DOCTYPE html><html lang=\"id\"><head><meta charset=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><meta name=\"color-scheme\" content=\"light\"/><meta name=\"theme-color\" content=\"#b90f15\"/><title>Upload Excel PO - Sistem Surat Jalan</title><meta name=\"description\" content=\"Aplikasi internal CV. Pramudya Putra untuk pengelolaan surat jalan berbasis data purchase order.\"/><link rel=\"stylesheet\" href=\"/static/globals.css\"/>{PWA_HEAD}<style>{CSS}</style></head><body class=\"antialiased bg-gray-50\">{}{PWA_SCRIPT}</body></html>",
         UploadPage(UploadPageProps { user_name, nav_items, breadcrumbs, file_count_label, error_message }).to_html()
     )
 }
