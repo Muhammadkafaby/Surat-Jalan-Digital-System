@@ -4,6 +4,8 @@
 // yet): page queries filter deletedAt IS NOT NULL directly; restore/permanent
 // use sqlx tx here mirroring services.ts semantics, flagged for cutover once
 // soft_delete helpers land.
+pub mod page_view;
+
 use std::collections::HashMap;
 
 use axum::{
@@ -13,28 +15,9 @@ use axum::{
 };
 use axum_extra::extract::cookie::CookieJar;
 use chrono::{DateTime, Utc};
-use serde_json::{json, Value};
 use sqlx::PgPool;
 
 use crate::{auth::require_admin, error::AppError, models::User, state::AppState};
-
-
-// minijinja built with features=["json"] only (no serde): map serde_json -> Value.
-pub fn json_to_value(v: &Value) -> minijinja::Value {
-    match v {
-        Value::Null => minijinja::Value::UNDEFINED,
-        Value::Bool(b) => minijinja::Value::from(*b),
-        Value::Number(n) => {
-            if let Some(i) = n.as_i64() { minijinja::Value::from(i) }
-            else if let Some(u) = n.as_u64() { minijinja::Value::from(u) }
-            else { minijinja::Value::from(n.as_f64().unwrap_or(0.0)) }
-        }
-        Value::String(s) => minijinja::Value::from(s.clone()),
-        Value::Array(items) => minijinja::Value::from(items.iter().map(json_to_value).collect::<Vec<_>>()),
-        Value::Object(map) => minijinja::Value::from_pairs(map.iter().map(|(k, val)| (k.clone(), json_to_value(val)))),
-    }
-}
-fn val(v: Value) -> minijinja::Value { json_to_value(&v) }
 
 pub fn ceil_div(n: i64, d: i64) -> i64 { if d <= 0 { 0 } else { (n + d - 1) / d } }
 
@@ -171,40 +154,13 @@ pub async fn query_deleted_delivery_notes(
     Ok((rows, total))
 }
 
-fn po_view(r: &DeletedPoRow, now: DateTime<Utc>) -> minijinja::Value {
-    val(json!({
-        "id": r.id, "poNumber": r.po_number, "companyName": r.company_name,
-        "companyCode": r.company_code,
-        "deliveryNoteCount": r.delivery_note_count, "itemCount": r.item_count,
-        "deletedByUsername": r.deleted_by_username.clone().unwrap_or_else(|| "-".into()),
-        "deletedDate": format_date(&r.deleted_at),
-        "deletedAgeDays": age_in_days(&r.deleted_at, now),
-    }))
-}
-fn dn_view(r: &DeletedDnRow, now: DateTime<Utc>) -> minijinja::Value {
-    val(json!({
-        "id": r.id, "uniqueCode": r.unique_code, "branchName": r.branch_name,
-        "poNumber": r.po_number, "itemCount": r.item_count,
-        "parentDeleted": r.parent_deleted,
-        "deletedByUsername": r.deleted_by_username.clone().unwrap_or_else(|| "-".into()),
-        "deletedDate": format_date(&r.deleted_at),
-        "deletedAgeDays": age_in_days(&r.deleted_at, now),
-    }))
-}
-
-fn render(state: &AppState, ctx: minijinja::Value) -> Result<Response, AppError> {
-    let tmpl = state.templates.get_template("recycle_bin/page.html")
-        .map_err(|e| AppError::internal(e.to_string()))?;
-    let body = tmpl.render(ctx).map_err(|e| AppError::internal(e.to_string()))?;
-    Ok(Html(body).into_response())
-}
-
 pub async fn recycle_bin_page(
     State(state): State<AppState>,
     jar: CookieJar,
     Query(qs): Query<HashMap<String, String>>,
 ) -> Result<Response, AppError> {
-    let _user = require_admin(&state.pool, &jar).await?;
+    let (_session, user) = require_admin(&state.pool, &jar).await?;
+    let error = qs.get("error").cloned();
     let (tab, page, q) = parse_tab_page(&qs);
     let now = Utc::now();
     let limit = 20;
@@ -223,18 +179,55 @@ pub async fn recycle_bin_page(
     let dn_tab_href = build_link("delivery-note", &q, 1);
     let prev_href = build_link(&tab, &q, page - 1);
     let next_href = build_link(&tab, &q, page + 1);
-    let ctx = minijinja::context! {
-        tab => tab.clone(), q => q.clone(), page => page, total => total, totalPages => total_pages,
-        isPo => tab == "purchase-order",
-        pos => pos.iter().map(|r| po_view(r, now)).collect::<Vec<_>>(),
-        dns => dn_list.iter().map(|r| dn_view(r, now)).collect::<Vec<_>>(),
-        prevHref => prev_href,
-        nextHref => next_href,
-        poTabHref => po_tab_href,
-        dnTabHref => dn_tab_href,
-        prevDisabled => page <= 1, nextDisabled => page >= total_pages,
-    };
-    render(&state, ctx)
+    let pos_view: Vec<page_view::DeletedPoView> = pos
+        .iter()
+        .map(|r| page_view::DeletedPoView {
+            id: r.id.clone(),
+            po_number: r.po_number.clone(),
+            company_name: r.company_name.clone(),
+            delivery_note_count: r.delivery_note_count,
+            item_count: r.item_count,
+            deleted_by_username: r.deleted_by_username.clone().unwrap_or_else(|| "-".into()),
+            deleted_date: format_date(&r.deleted_at),
+            deleted_age_days: age_in_days(&r.deleted_at, now),
+        })
+        .collect();
+    let dns_view: Vec<page_view::DeletedDnView> = dn_list
+        .iter()
+        .map(|r| page_view::DeletedDnView {
+            id: r.id.clone(),
+            unique_code: r.unique_code.clone(),
+            branch_name: r.branch_name.clone(),
+            po_number: r.po_number.clone(),
+            item_count: r.item_count,
+            parent_deleted: r.parent_deleted,
+            deleted_by_username: r.deleted_by_username.clone().unwrap_or_else(|| "-".into()),
+            deleted_date: format_date(&r.deleted_at),
+            deleted_age_days: age_in_days(&r.deleted_at, now),
+        })
+        .collect();
+    let (nav_items, breadcrumbs) =
+        crate::features::layout::workspace_context(&user, "/recycle-bin");
+    let body = page_view::render_recycle_bin_page(
+        tab,
+        q,
+        page,
+        total,
+        total_pages,
+        pos_view,
+        dns_view,
+        prev_href,
+        next_href,
+        po_tab_href,
+        dn_tab_href,
+        page <= 1,
+        page >= total_pages,
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        error,
+    );
+    Ok(Html(body).into_response())
 }
 
 const SESSION_INVALID: &str = "Sesi admin tidak valid. Silakan login kembali.";

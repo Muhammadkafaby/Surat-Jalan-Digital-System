@@ -16,26 +16,11 @@ use sqlx::PgPool;
 
 use crate::{auth::require_admin, error::AppError, state::AppState};
 
+pub mod detail_view;
+pub mod history_view;
 pub mod redact;
 pub use redact::{redact_sensitive_data, to_safe_json};
 
-
-// minijinja built with features=["json"] only (no serde): map serde_json -> Value.
-pub fn json_to_value(v: &Value) -> minijinja::Value {
-    match v {
-        Value::Null => minijinja::Value::UNDEFINED,
-        Value::Bool(b) => minijinja::Value::from(*b),
-        Value::Number(n) => {
-            if let Some(i) = n.as_i64() { minijinja::Value::from(i) }
-            else if let Some(u) = n.as_u64() { minijinja::Value::from(u) }
-            else { minijinja::Value::from(n.as_f64().unwrap_or(0.0)) }
-        }
-        Value::String(s) => minijinja::Value::from(s.clone()),
-        Value::Array(items) => minijinja::Value::from(items.iter().map(json_to_value).collect::<Vec<_>>()),
-        Value::Object(map) => minijinja::Value::from_pairs(map.iter().map(|(k, val)| (k.clone(), json_to_value(val)))),
-    }
-}
-fn val(v: Value) -> minijinja::Value { json_to_value(&v) }
 
 pub fn ceil_div(n: i64, d: i64) -> i64 { if d <= 0 { 0 } else { (n + d - 1) / d } }
 
@@ -330,78 +315,64 @@ fn detail_time_display(dt: &DateTime<Utc>) -> String {
     dt.format("%d/%m/%Y %H.%M.%S").to_string()
 }
 
-fn row_view(r: &AuditListRow) -> minijinja::Value {
+fn event_view(r: &AuditListRow) -> history_view::HistoryEventView {
     let actor = r.actor_name_snapshot.clone().unwrap_or_else(|| "SYSTEM".into());
     let initial = actor.chars().next().map(|c| c.to_ascii_uppercase().to_string())
         .unwrap_or_else(|| "S".into());
-    val(json!({
-        "id": r.id, "entityType": r.entity_type, "entityId": r.entity_id,
-        "entityLabelSnapshot": r.entity_label_snapshot, "action": r.action,
-        "actionLabel": action_label(&r.action),
-        "entityLabel": entity_label(&r.entity_type),
-        "sourceLabel": source_label(&r.source),
-        "actorName": actor, "actorInitial": initial,
-        "actorRoleSnapshot": r.actor_role_snapshot,
-        "occurredDisplay": occurred_display(&r.occurred_at),
-        "source": r.source,
-        "identity": r.entity_label_snapshot.clone().unwrap_or_else(|| r.entity_id.clone()),
-        "actionClass": format!("audit-action-{}", r.action.to_lowercase()),
-    }))
+    history_view::HistoryEventView {
+        id: r.id.clone(),
+        occurred_display: occurred_display(&r.occurred_at),
+        actor_name: actor,
+        actor_initial: initial,
+        action_class: format!("audit-action-{}", r.action.to_lowercase()),
+        action_label: action_label(&r.action).to_string(),
+        entity_label: entity_label(&r.entity_type).to_string(),
+        identity: r.entity_label_snapshot.clone().unwrap_or_else(|| r.entity_id.clone()),
+        source_label: source_label(&r.source).to_string(),
+    }
 }
-
-fn changed_fields_list(v: &Option<Value>) -> Vec<minijinja::Value> {
+fn changed_field_names(v: &Option<Value>) -> Vec<String> {
     match v {
-        Some(Value::Array(items)) => items.iter().filter_map(|i| i.as_str().map(|s| {
-            val(json!(s))
-        })).collect(),
+        Some(Value::Array(items)) => items.iter().filter_map(|i| i.as_str().map(|s| s.to_string())).collect(),
         _ => vec![],
     }
 }
-
-fn detail_view(d: &AuditDetail) -> minijinja::Value {
+fn detail_event_view(d: &AuditDetail) -> detail_view::AuditDetailView {
     let actor = d.actor_name_snapshot.clone().unwrap_or_else(|| "SYSTEM".into());
-    let fields = changed_fields_list(&d.changed_fields);
-    let mut before_after = Vec::new();
-    for f in &fields {
-        let name = f.as_str().unwrap_or_default().to_string();
+    let names = changed_field_names(&d.changed_fields);
+    let before_after: Vec<detail_view::FieldChangeView> = names.iter().map(|name| {
         let get = |data: &Option<Value>| -> Value {
-            data.as_ref().and_then(|v| v.get(&name)).cloned().unwrap_or(Value::Null)
+            data.as_ref().and_then(|v| v.get(name.as_str())).cloned().unwrap_or(Value::Null)
         };
-        before_after.push(json!({
-            "field": name, "label": field_label(&name),
-            "before": format_value(&get(&d.before_data)),
-            "after": format_value(&get(&d.after_data)),
-        }));
-    }
-    let metadata_rows: Vec<Value> = match &d.metadata {
-        Some(Value::Object(map)) => map.iter().map(|(k, v)| {
-            json!({
-                "label": field_label(k), "value": format_value(v),
-            })
+        detail_view::FieldChangeView {
+            label: field_label(name),
+            before: format_value(&get(&d.before_data)),
+            after: format_value(&get(&d.after_data)),
+        }
+    }).collect();
+    let metadata_rows: Vec<detail_view::MetadataRowView> = match &d.metadata {
+        Some(Value::Object(map)) => map.iter().map(|(k, v)| detail_view::MetadataRowView {
+            label: field_label(k),
+            value: format_value(v),
         }).collect(),
         _ => vec![],
     };
-    val(json!({
-        "id": d.id, "entityType": d.entity_type, "entityId": d.entity_id,
-        "entityLabelSnapshot": d.entity_label_snapshot, "action": d.action,
-        "actionLabel": action_label(&d.action),
-        "entityLabel": entity_label(&d.entity_type),
-        "sourceLabel": source_label(&d.source),
-        "actorId": d.actor_id, "actorName": actor,
-        "actorRole": d.actor_role_snapshot.clone().unwrap_or_else(|| "-".into()),
-        "occurredDisplay": detail_time_display(&d.occurred_at),
-        "source": d.source, "requestId": d.request_id, "batchId": d.batch_id,
-        "identity": d.entity_label_snapshot.clone().unwrap_or_else(|| d.entity_id.clone()),
-        "beforeAfter": before_after, "metadataRows": metadata_rows,
-        "hasMetadata": d.metadata.is_some(),
-    }))
-}
-
-fn render(state: &AppState, name: &str, ctx: minijinja::Value) -> Result<Response, AppError> {
-    let tmpl = state.templates.get_template(name)
-        .map_err(|e| AppError::internal(e.to_string()))?;
-    let body = tmpl.render(ctx).map_err(|e| AppError::internal(e.to_string()))?;
-    Ok(Html(body).into_response())
+    detail_view::AuditDetailView {
+        id: d.id.clone(),
+        identity: d.entity_label_snapshot.clone().unwrap_or_else(|| d.entity_id.clone()),
+        occurred_display: detail_time_display(&d.occurred_at),
+        actor_name: actor,
+        actor_role: d.actor_role_snapshot.clone().unwrap_or_else(|| "-".into()),
+        entity_label: entity_label(&d.entity_type).to_string(),
+        entity_id: d.entity_id.clone(),
+        source_label: source_label(&d.source).to_string(),
+        request_id: d.request_id.clone(),
+        batch_id: d.batch_id.clone(),
+        action_label: action_label(&d.action).to_string(),
+        before_after,
+        metadata_rows,
+        has_metadata: d.metadata.is_some(),
+    }
 }
 
 pub async fn history_page(
@@ -409,12 +380,12 @@ pub async fn history_page(
     jar: CookieJar,
     Query(qs): Query<HashMap<String, String>>,
 ) -> Result<Response, AppError> {
-    let _user = require_admin(&state.pool, &jar).await?;
+    let (_session, user) = require_admin(&state.pool, &jar).await?;
     let params = parse_history_params(&qs);
     let (rows, total) = query_audit_history(&state.pool, &params).await?;
     let total_pages = if params.limit > 0 { ceil_div(total, params.limit) } else { 0 };
-    let mut filters: Vec<minijinja::Value> = Vec::new();
-    let mut push = |label: String| filters.push(val(json!({ "label": label })));
+    let mut filters: Vec<String> = Vec::new();
+    let mut push = |label: String| filters.push(label);
     if !params.action.is_empty() { push(action_label(&params.action).to_string()); }
     if !params.entity.is_empty() { push(entity_label(&params.entity).to_string()); }
     if !params.actor.is_empty() { push(format!("Actor: {}", params.actor)); }
@@ -424,21 +395,39 @@ pub async fn history_page(
     let (q_v, actor_v, action_v, entity_v, from_v, to_v) = (params.q.clone(), params.actor.clone(), params.action.clone(), params.entity.clone(), params.from.clone(), params.to.clone());
     let prev_href = build_query_string(&params, params.page - 1);
     let next_href = build_query_string(&params, params.page + 1);
-    let ctx = minijinja::context! {
-        events => rows.iter().map(row_view).collect::<Vec<_>>(),
-        total => total, page => params.page, totalPages => total_pages,
-        shown => rows.len() as i64,
-        hasFilter => !filters.is_empty(), activeFilters => filters,
-        q => q_v, actor => actor_v,
-        actionOptions => ACTION_FILTER_OPTIONS.iter().map(|(v, l)| val(json!({"value": v, "label": l}))).collect::<Vec<_>>(),
-        entityOptions => ENTITY_FILTER_OPTIONS.iter().map(|(v, l)| val(json!({"value": v, "label": l}))).collect::<Vec<_>>(),
-        selectedAction => action_v, selectedEntity => entity_v,
-        from => from_v, to => to_v,
-        prevHref => prev_href,
-        nextHref => next_href,
-        prevDisabled => params.page <= 1, nextDisabled => params.page >= total_pages,
-    };
-    render(&state, "history/page.html", ctx)
+    let (nav_items, breadcrumbs) =
+        crate::features::layout::workspace_context(&user, "/history");
+    let body = history_view::render_history_page(
+        rows.iter().map(event_view).collect(),
+        total,
+        params.page,
+        total_pages,
+        rows.len() as i64,
+        !filters.is_empty(),
+        filters,
+        q_v,
+        actor_v,
+        ACTION_FILTER_OPTIONS.iter().map(|(v, l)| history_view::FilterOptionView {
+            value: v.to_string(),
+            label: l.to_string(),
+        }).collect(),
+        ENTITY_FILTER_OPTIONS.iter().map(|(v, l)| history_view::FilterOptionView {
+            value: v.to_string(),
+            label: l.to_string(),
+        }).collect(),
+        action_v,
+        entity_v,
+        from_v,
+        to_v,
+        prev_href,
+        next_href,
+        params.page <= 1,
+        params.page >= total_pages,
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+    );
+    Ok(Html(body).into_response())
 }
 
 pub async fn audit_detail_page(
@@ -446,12 +435,19 @@ pub async fn audit_detail_page(
     jar: CookieJar,
     Path(id): Path<String>,
 ) -> Result<Response, AppError> {
-    let _user = require_admin(&state.pool, &jar).await?;
+    let (_session, user) = require_admin(&state.pool, &jar).await?;
     let Some(d) = get_audit_event_by_id(&state.pool, &id).await? else {
         return Ok((StatusCode::NOT_FOUND, Html("<!doctype html><html lang=\"id\"><body><p>Event audit tidak ditemukan.</p></body></html>")).into_response());
     };
-    let ctx = minijinja::context! { event => detail_view(&d) };
-    render(&state, "audit/detail.html", ctx)
+    let (nav_items, breadcrumbs) =
+        crate::features::layout::workspace_context(&user, &format!("/history/{id}"));
+    let body = detail_view::render_audit_detail_page(
+        detail_event_view(&d),
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+    );
+    Ok(Html(body).into_response())
 }
 
 // Mirrors getAuditEventDetailAction: null (not redirect) on auth failure/miss.

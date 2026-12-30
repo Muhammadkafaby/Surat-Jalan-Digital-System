@@ -8,6 +8,7 @@ pub mod generate;
 pub mod mapper;
 pub mod pages;
 pub mod pagination;
+pub mod preview_view;
 pub mod paper_profiles;
 pub mod pdf_renderer;
 pub mod render_token;

@@ -164,40 +164,58 @@ async fn preview_page(
         &resolution.profile,
         Utc::now(),
     );
-    let paper_options: Vec<serde_json::Value> = PAPER_SIZE_OPTIONS
-        .iter()
-        .map(|(v, l)| serde_json::json!({ "value": v, "label": l }))
-        .collect();
-    let html = state
+    // Printed document fragment stays minijinja (batch no.7); only the
+    // preview shell around it is Leptos (`preview_view`).
+    let document_html = state
         .templates
-        .get_template("preview/page.html")
+        .get_template("pdf/document.html")
         .map_err(|e| AppError::Internal(e.to_string()))?
         .render(context! {
             doc => json_to_value(&serde_json::to_value(&doc).unwrap_or(serde_json::Value::Null)),
             css_style => css_vars_to_style(&vars),
-            audit => json_to_value(&serde_json::to_value(&audit).unwrap_or(serde_json::Value::Null)),
-            has_been_downloaded => has_been_downloaded,
-            delivery_note_id => id.clone(),
-            purchase_order_id => preview.document.purchase_order_id.clone(),
-            paper => paper.as_str(),
-            orientation => orientation.as_str(),
-            width => fmt_input(width),
-            height => fmt_input(height),
-            margin => fmt_input(margin),
-            paper_options => json_to_value(&serde_json::Value::Array(paper_options)),
-            resolution_errors => resolution.errors.clone(),
-            resolution_warnings => resolution.warnings.clone(),
-            default_label => default_paper_profile().label.clone(),
-            is_half_folio => paper == PaperSizeId::HalfFolio,
-            is_custom => paper == PaperSizeId::Custom,
-            user_name => user.username.as_str(),
-            // Confirm-printed (merged from DN preview; TS PrintDeliveryNoteButton
-            // calls confirmDeliveryNotePrintedAction after window.print()).
-            dn_updated_at_iso => preview.document.updated_at.to_rfc3339(),
-            nav_items => json_to_value(&serde_json::to_value(&nav_items).unwrap_or(serde_json::Value::Null)),
-            breadcrumbs => json_to_value(&serde_json::to_value(&breadcrumbs).unwrap_or(serde_json::Value::Null)),
         })
         .map_err(|e| AppError::Internal(e.to_string()))?;
+    let html = super::preview_view::render_preview_page(
+        user.username.clone(),
+        nav_items,
+        breadcrumbs,
+        super::preview_view::PreviewPageData {
+            branch_name: doc.branch_name.clone(),
+            po_number: doc.po_number.clone(),
+            paper_profile_id: doc.paper_profile_id.clone(),
+            paper_label: doc.paper_label.clone(),
+            paper_width_mm: doc.paper_width_mm,
+            paper_height_mm: doc.paper_height_mm,
+            page_count: doc.page_count,
+            print_css: doc.print_css.clone(),
+            audit,
+            has_been_downloaded,
+            delivery_note_id: id.clone(),
+            purchase_order_id: preview.document.purchase_order_id.clone(),
+            paper: paper.as_str().to_string(),
+            orientation: orientation.as_str().to_string(),
+            width: fmt_input(width),
+            height: fmt_input(height),
+            margin: fmt_input(margin),
+            paper_options: PAPER_SIZE_OPTIONS
+                .iter()
+                .map(|(v, l)| super::preview_view::PaperOptionView {
+                    value: (*v).to_string(),
+                    label: (*l).to_string(),
+                })
+                .collect(),
+            resolution_errors: resolution.errors.clone(),
+            resolution_warnings: resolution.warnings.clone(),
+            default_label: default_paper_profile().label.clone(),
+            is_half_folio: paper == PaperSizeId::HalfFolio,
+            is_custom: paper == PaperSizeId::Custom,
+            // Confirm-printed (merged from DN preview; TS PrintDeliveryNoteButton
+            // calls confirmDeliveryNotePrintedAction after window.print()).
+            dn_updated_at_iso: preview.document.updated_at.to_rfc3339(),
+            css_style: css_vars_to_style(&vars),
+            document_html,
+        },
+    );
     Ok(Html(html).into_response())
 }
 
@@ -253,8 +271,6 @@ mod tests {
         assert!(html.contains("Barang A"), "{html}");
         assert!(html.contains("SJ-1"), "{html}");
         assert!(html.contains("Bandung, 2 Agustus 2026") || html.contains("2 Agustus"), "{html}");
-        // Preview template parses (full render needs DB-backed context shell).
-        assert!(env.get_template("preview/page.html").is_ok());
         assert!(env.get_template("pdf/document.html").is_ok());
     }
 }
