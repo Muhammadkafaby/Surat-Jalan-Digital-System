@@ -1,0 +1,138 @@
+{# DeliveryNoteDocument (TS components/delivery-note-template/DeliveryNoteDocument.tsx)
+   as minijinja partial. Classes = delivery-note-template.css (global, ex-module.css).
+   Context: `doc` (DocumentView), `css_style` (paper CSS vars), `pages` pre-paginated. #}
+<div class="documentPages" data-delivery-note-document data-paper-profile="{{ doc.paper_profile_id }}" style="{{ css_style }}">
+  {% for page in doc.pages %}
+  <article class="deliveryNotePage" data-page-number="{{ page.page_number }}">
+    {% if page.is_first_page %}
+    <header class="documentHeader">
+      <div class="brandBlock">
+        <img alt="Logo CV. Pramudya Putra" class="brandLogo" src="/static/brand/logo-cv-pramudya-putra.png" />
+      </div>
+      <div class="recipientBlock">
+        <p class="documentDate">
+          <span class="printDateLayout" aria-label="{{ doc.print_date.label }}">
+            <span aria-hidden="true" class="printDateCity">Bandung,</span>
+            <span aria-hidden="true" class="printDateField"><span class="printDateValue">{{ doc.print_date.day_month }}</span></span>
+            <span aria-hidden="true" class="printDateCentury"><span>{{ doc.print_date.century }}</span></span>
+            <span aria-hidden="true" class="printYearField"><span class="printDateValue">{{ doc.print_date.year_suffix }}</span></span>
+          </span>
+        </p>
+        <div class="recipientLine">
+          <span>Kepada Yth:</span>
+          <strong>{{ doc.recipient_company_name }}</strong>
+        </div>
+        <div class="recipientLine">
+          <span>Tuan/Toko:</span>
+          <span aria-hidden="true"></span>
+        </div>
+        <div class="branchLine">
+          <span>CABANG:</span>
+          <strong>{{ doc.branch_name }}</strong>
+        </div>
+        <div class="recipientBlankLine" aria-hidden="true"></div>
+        {% if page.total_pages > 1 %}
+        <p class="pageNumber">Halaman {{ page.page_number }} dari {{ page.total_pages }}</p>
+        {% endif %}
+      </div>
+    </header>
+    <section class="documentInformation">
+      <div class="informationCopy">
+        <p class="documentNumber">
+          <span>SURAT JALAN NO.</span>
+          <strong>{{ doc.document_number }}</strong>
+        </p>
+        <p class="deliverySentence">
+          Bersama ini kendaraan
+          <span class="inlineValue">{{ doc.vehicle_name }}</span>
+          <span>no. kendaraan</span>
+          <span class="inlineValue">{{ doc.vehicle_number }}</span>
+          <span>no. po.</span>
+          <span class="inlineValue">{{ doc.additional_po_number }}</span>
+        </p>
+        <p class="deliveryNotice">
+          Kami kirimkan barang-barang tersebut di bawah ini. Harap diterima
+          dengan baik.
+        </p>
+      </div>
+      <p class="purchaseOrderNumber">
+        <span>Po. No:</span>
+        <strong>{{ doc.po_number }}</strong>
+      </p>
+    </section>
+    {% else %}
+    <header class="continuationHeader">
+      <div class="continuationBrand">
+        <strong>CV. PRAMUDYA PUTRA</strong>
+        <span>PENGADAAN &amp; PERDAGANGAN UMUM</span>
+      </div>
+      <div class="continuationIdentity">
+        <p>
+          <span>Surat Jalan No.</span>
+          <strong>{{ doc.document_number }}</strong>
+        </p>
+        <p>
+          <span>PO</span>
+          <strong>{{ doc.po_number }}</strong>
+        </p>
+        <p class="pageNumber">
+          Halaman {{ page.page_number }} dari {{ page.total_pages }}
+        </p>
+      </div>
+    </header>
+    <section class="continuationInformation">
+      <p>
+        <span>Kepada Yth.</span>
+        <strong>{{ doc.recipient_company_name }}</strong>
+      </p>
+      <p>
+        <span>Cabang</span>
+        <strong>{{ doc.branch_name }}</strong>
+      </p>
+    </section>
+    {% endif %}
+    <table class="itemsTable">
+      <colgroup>
+        <col class="quantityColumn" />
+        <col class="productColumn" />
+        <col class="descriptionColumn" />
+      </colgroup>
+      <thead>
+        <tr>
+          <th scope="col">BANYAKNYA</th>
+          <th scope="col">NAMA BARANG</th>
+          <th scope="col">KETERANGAN</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in page.rows %}
+        <tr style="height: {{ row.height_pct }}%">
+          <td>{{ row.quantity }}</td>
+          <td>{{ row.product_name }}</td>
+          <td>{{ row.description }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% if page.is_last_page %}
+    <footer class="documentFooter">
+      <div class="signatureBlock">
+        <p>Tanda Terima</p>
+        <p class="signatureName">({{ doc.recipient_name_or_dots }})</p>
+      </div>
+      <p class="receiptNote">
+        # Note: Setelah Barang Diterima Mohon Dicek #
+      </p>
+      <div class="signatureBlock">
+        <p>Hormat Kami,</p>
+        <p class="signatureName">(CV. PRAMUDYA PUTRA)</p>
+      </div>
+    </footer>
+    {% else %}
+    <footer class="continuationFooter">
+      <p>Daftar barang berlanjut ke halaman {{ page.next_page }}.</p>
+    </footer>
+    {% endif %}
+  </article>
+  {% endfor %}
+</div>

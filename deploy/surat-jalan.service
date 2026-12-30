@@ -1,0 +1,25 @@
+[Unit]
+Description=Sistem Surat Jalan (Rust)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=suratjalan
+Group=suratjalan
+WorkingDirectory=/opt/surat-jalan
+EnvironmentFile=/opt/surat-jalan/.env
+ExecStart=/opt/surat-jalan/surat_jalan
+Restart=on-failure
+RestartSec=3
+# Hardening
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/surat-jalan
+# Headless Chromium needs a writable temp and shared memory.
+PrivateDevices=false
+
+[Install]
+WantedBy=multi-user.target

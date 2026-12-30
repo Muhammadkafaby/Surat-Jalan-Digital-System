@@ -1,0 +1,22 @@
+{# Workspace shell (AppLayout.tsx + (workspace)/layout.tsx).
+   Usage from a page template:
+     {% extends "base.html" %}
+     {% block title %}...{% endblock %}
+     {% block content %}{% include "partials/layout.html" %}{% endblock %}
+   …but {% include %} cannot wrap block content. Preferred: this partial
+   renders shell chrome and leaves a `{% block content %}`-compatible slot
+   via `workspace_content` variable is NOT possible in minijinja include —
+   so pages should instead: extend base, and in {% block content %} include
+   sidebar/header themselves inside .application-shell markup copied here.
+   Simpler contract: pages use this file ONLY as documentation of shell
+   structure; dashboard.html inlines it. Kept for other workers to include
+   sidebar+header halves around their own <main>. #}
+<div class="application-shell" data-app-shell>
+  {% include "partials/sidebar.html" %}
+  <div class="application-workspace" data-app-content>
+    {% include "partials/header.html" %}
+    <main class="application-main" data-app-main>
+      {% block workspace_content %}{% endblock %}
+    </main>
+  </div>
+</div>

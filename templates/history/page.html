@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+{% block title %}History - Sistem Surat Jalan{% endblock %}
+{% block content %}
+<div class="brand-page history-page">
+  <header class="brand-page-header">
+    <div>
+      <p class="brand-eyebrow">Audit Trail</p>
+      <h1>History</h1>
+      <p>Riwayat perubahan penting pada data bisnis.</p>
+    </div>
+    <span class="history-header-count">{{ total }} event</span>
+  </header>
+
+  <section class="brand-card history-filter-card">
+    <div class="brand-section-heading">
+      <div>
+        <h2>Filter History</h2>
+        <p>Persempit hasil menggunakan pencarian dan filter.</p>
+      </div>
+    </div>
+
+    <form class="history-filter-wrap" method="get" action="/history">
+      <div class="history-field-search">
+        <label class="brand-field">
+          <span>Cari</span>
+          <div class="history-input-with-icon">
+            <input name="q" type="search" value="{{ q }}" placeholder="Nomor PO, cabang, atau actor" />
+          </div>
+        </label>
+      </div>
+
+      <div class="history-filter-grid">
+        <label class="brand-field">
+          <span>Actor</span>
+          <input name="actor" type="search" value="{{ actor }}" placeholder="Nama actor" />
+        </label>
+        <label class="brand-field">
+          <span>Aksi</span>
+          <select name="action">
+            {% for opt in actionOptions %}
+            <option value="{{ opt.value }}"{% if opt.value == selectedAction %} selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="brand-field">
+          <span>Jenis Data</span>
+          <select name="entity">
+            {% for opt in entityOptions %}
+            <option value="{{ opt.value }}"{% if opt.value == selectedEntity %} selected{% endif %}>{{ opt.label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+        <label class="brand-field">
+          <span>Dari tanggal</span>
+          <input name="from" type="date" value="{{ from }}" />
+        </label>
+        <label class="brand-field">
+          <span>Sampai tanggal</span>
+          <input name="to" type="date" value="{{ to }}" />
+        </label>
+      </div>
+
+      <div class="history-filter-actions">
+        <button class="brand-primary-button" type="submit">Terapkan</button>
+        <a class="brand-secondary-button" href="/history">Reset</a>
+      </div>
+    </form>
+  </section>
+
+  <section class="brand-card history-list-card">
+    <div class="brand-section-heading">
+      <div>
+        <h2>Aktivitas</h2>
+        <p>Menampilkan {{ shown }} dari {{ total }} event.</p>
+      </div>
+      <span class="history-result-count">{{ total }}</span>
+    </div>
+
+    {% if hasFilter %}
+    <div class="history-active-filters">
+      {% for f in activeFilters %}
+      <span class="history-chip">{{ f.label }}</span>
+      {% endfor %}
+      <a class="history-chip history-chip-clear" href="/history">Hapus semua</a>
+    </div>
+    {% endif %}
+
+    {% if events | length == 0 %}
+    <div class="brand-empty-state history-empty-state">
+      <div>
+        <span class="empty-icon-tile"></span>
+        <h3>Tidak ada aktivitas</h3>
+        <p>Belum ada catatan audit, atau tidak ada yang cocok dengan filter yang dipilih. Coba ubah kata kunci atau reset filter.</p>
+      </div>
+    </div>
+    {% else %}
+    <div class="brand-table-wrap">
+      <table class="brand-table audit-history-table">
+        <thead>
+          <tr>
+            <th scope="col">Waktu</th>
+            <th scope="col">Actor</th>
+            <th scope="col">Aksi</th>
+            <th scope="col">Jenis Data</th>
+            <th scope="col">Identitas</th>
+            <th scope="col">Source</th>
+            <th scope="col"><span class="sr-only">Detail</span></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for e in events %}
+          <tr>
+            <td class="audit-date-cell">{{ e.occurredDisplay }}</td>
+            <td>
+              <div class="audit-actor-cell">
+                <span class="audit-actor-avatar">{{ e.actorInitial }}</span>
+                <span>{{ e.actorName }}</span>
+              </div>
+            </td>
+            <td><span class="brand-status audit-action {{ e.actionClass }}">{{ e.actionLabel }}</span></td>
+            <td>{{ e.entityLabel }}</td>
+            <td class="audit-identity-cell">{{ e.identity }}</td>
+            <td>{{ e.sourceLabel }}</td>
+            <td>
+              <div class="table-actions">
+                <a aria-label="Lihat detail event" class="po-open-link audit-detail-trigger" href="/history/{{ e.id }}">Detail</a>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if totalPages > 1 %}
+    <div class="brand-pagination history-pagination">
+      <div>Halaman {{ page }} dari {{ totalPages }}</div>
+      <div>
+        <a href="{{ prevHref }}" class="brand-secondary-button{% if prevDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ prevDisabled }}">Sebelumnya</a>
+        <a href="{{ nextHref }}" class="brand-secondary-button{% if nextDisabled %} pagination-disabled{% endif %}" aria-disabled="{{ nextDisabled }}">Selanjutnya</a>
+      </div>
+    </div>
+    {% endif %}
+  </section>
+</div>
+{% endblock %}

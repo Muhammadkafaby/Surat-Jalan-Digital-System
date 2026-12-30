@@ -1,0 +1,16 @@
+{# Internal PDF render page (TS app/render/surat-jalan/[token]/page.tsx):
+   canonical document only, no app shell. Context: doc, css_style. #}
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Surat Jalan</title>
+  <link rel="stylesheet" href="/static/globals.css" />
+  <link rel="stylesheet" href="/static/delivery-note-template.css" />
+  <style>{{ doc.print_css }}</style>
+</head>
+<body style="margin: 0; padding: 0; background: #fff; width: 100%">
+  {% include "pdf/document.html" %}
+</body>
+</html>
