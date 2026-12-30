@@ -139,7 +139,7 @@ pub fn PoListPage(
                                         <td>{po.company_name.clone()}<div>{format!("Kode: {}", po.company_code)}</div></td>
                                         <td><div>{format!("{} surat jalan", po.total_count)}</div><div>{format!("{} item", po.total_item_count)}</div></td>
                                         <td><div>{format!("Sudah {}%", po.printed_percentage)}</div><div>{format!("Belum {}%", po.not_printed_percentage)}</div></td>
-                                        <td><span class=po.status_class.clone()>{po.status.clone()}</span></td>
+                                        <td><span class=format!("brand-status {}", po.status_class)>{po.status.clone()}</span></td>
                                         <td>{po.updated_at_label.clone()}</td>
                                         <td><a class="brand-secondary-button" href=format!("/po/{}", po.id)>"Detail"</a></td>
                                     </tr>

@@ -35,6 +35,9 @@ pub fn path_label(segment: &str) -> &str {
         "edit" => "Edit",
         "preview" => "Preview",
         "settings" => "Pengaturan",
+        "history" => "History",
+        "recycle-bin" => "Recycle Bin",
+        "upload" => "Upload",
         other => other,
     }
 }

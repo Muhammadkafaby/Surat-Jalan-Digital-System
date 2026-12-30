@@ -22,6 +22,49 @@ const CSS: &str = r#"
 "#;
 
 #[component]
+fn MetricPoIcon() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+            <path d="M3.3 7 12 12l8.7-5"/>
+            <path d="M12 22V12"/>
+        </svg>
+    }
+}
+
+#[component]
+fn MetricSjIcon() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <path d="M14 2v6h6"/>
+            <path d="M8 13h8"/>
+            <path d="M8 17h5"/>
+        </svg>
+    }
+}
+
+#[component]
+fn MetricPrintedIcon() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <path d="m9 11 3 3L22 4"/>
+        </svg>
+    }
+}
+
+#[component]
+fn MetricPendingIcon() -> impl IntoView {
+    view! {
+        <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <path d="M12 7v5l3 2"/>
+        </svg>
+    }
+}
+
+#[component]
 pub fn DashboardPage(
     total_po: i64,
     total_sj: i64,
@@ -45,32 +88,36 @@ pub fn DashboardPage(
             </header>
             <div class="dashboard-metrics">
                 <article class="brand-card metric-card">
-                    <div>
+                    <div class="metric-head">
+                        <span class="metric-icon"><MetricPoIcon /></span>
                         <p>"Total Purchase Order"</p>
-                        <strong>{total_po}</strong>
-                        <span>"Data PO tersimpan"</span>
                     </div>
+                    <strong>{total_po}</strong>
+                    <span>"Data PO tersimpan"</span>
                 </article>
                 <article class="brand-card metric-card">
-                    <div>
+                    <div class="metric-head">
+                        <span class="metric-icon"><MetricSjIcon /></span>
                         <p>"Total Surat Jalan"</p>
-                        <strong>{total_sj}</strong>
-                        <span>"Dokumen keseluruhan"</span>
                     </div>
+                    <strong>{total_sj}</strong>
+                    <span>"Dokumen keseluruhan"</span>
                 </article>
                 <article class="brand-card metric-card">
-                    <div>
+                    <div class="metric-head">
+                        <span class="metric-icon"><MetricPrintedIcon /></span>
                         <p>"Sudah Dicetak"</p>
-                        <strong>{printed_sj}</strong>
-                        <span>{format!("{}% dari seluruh dokumen", progress_percentage)}</span>
                     </div>
+                    <strong>{printed_sj}</strong>
+                    <span>{format!("{}% dari seluruh dokumen", progress_percentage)}</span>
                 </article>
                 <article class="brand-card metric-card">
-                    <div>
+                    <div class="metric-head">
+                        <span class="metric-icon"><MetricPendingIcon /></span>
                         <p>"Belum Dicetak"</p>
-                        <strong>{not_printed_sj}</strong>
-                        <span>"Perlu ditindaklanjuti"</span>
                     </div>
+                    <strong>{not_printed_sj}</strong>
+                    <span>"Perlu ditindaklanjuti"</span>
                 </article>
             </div>
             <section class="brand-card dashboard-progress-card">

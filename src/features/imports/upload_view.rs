@@ -202,9 +202,9 @@ pub fn UploadPage(
                                 <p class="upload-error form-message-error" role="alert">{error_message.clone().unwrap_or_default()}</p>
                             })}
 
-                            <div>
-                                <button type="submit" name="mode" value="preview">"Validasi"</button>
-                                <button type="submit" name="mode" value="commit">"Import"</button>
+                            <div class="upload-actions">
+                                <button class="brand-secondary-button" type="submit" name="mode" value="preview">"Validasi"</button>
+                                <button class="brand-primary-button" type="submit" name="mode" value="commit">"Import"</button>
                             </div>
                         </form>
                     </section>
