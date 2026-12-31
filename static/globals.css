@@ -5627,6 +5627,9 @@ a.btn:focus-visible {
   .drop-zone:hover { border-color: var(--brand-red-600); background: var(--brand-red-50); }
   .upload-file-mark { border-radius: 14px; background: #fff; box-shadow: var(--shadow-xs); }
   .file-picker-action { min-height: 42px; border-radius: 12px; background: linear-gradient(135deg, #d2151b 0%, #a30c11 100%); box-shadow: 0 10px 22px -12px rgb(185 15 21 / 80%); font-weight: 700; }
+  .upload-template-link { margin-top: 10px; font-size: 0.86rem; }
+  .upload-template-link a { color: var(--maroon); font-weight: 700; text-decoration: underline; text-underline-offset: 2px; }
+  .upload-template-link a:hover { color: var(--maroon-dark); }
   .upload-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
   .upload-actions button { min-width: 130px; }
 

@@ -200,6 +200,8 @@ pub fn UploadPage(
 
                             <p>"Maksimal 10 file (.xls, .xlsx), ukuran maksimal 10 MB per file."</p>
 
+                            <p class="upload-template-link"><a href="/static/template-import-po.xlsx" download>"Unduh template Excel PO"</a></p>
+
                             {has_error.then(|| view! {
                                 <p class="upload-error form-message-error" role="alert">{error_message.clone().unwrap_or_default()}</p>
                             })}
