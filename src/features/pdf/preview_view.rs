@@ -188,7 +188,7 @@ fn PreviewPage(data: PreviewPageData) -> impl IntoView {
                                 "Berlaku hanya untuk sesi preview dan cetak aktif. Data Surat Jalan tidak berubah."
                             </p>
                         </div>
-                        <a class="secondary-button" href=preview_href>"Kembalikan Default"</a>
+                        <a class="brand-secondary-button" href=preview_href>"Kembalikan Default"</a>
                     </div>
                     <form method="get" action=detail_href.clone()>
                         <div class="paperControls">
@@ -239,7 +239,7 @@ fn PreviewPage(data: PreviewPageData) -> impl IntoView {
                         } else {
                             view! {}.into_any()
                         }}
-                        <button class="secondary-button" type="submit">"Terapkan"</button>
+                        <button class="brand-primary-button" type="submit">"Terapkan"</button>
                     </form>
                     {if has_errors {
                         view! {
@@ -266,16 +266,16 @@ fn PreviewPage(data: PreviewPageData) -> impl IntoView {
                 </section>
                 <section class="previewToolbar">
                     <div class="toolbarActions">
-                        <a class="secondary-button" href=detail_href>"Kembali ke Detail"</a>
-                        <a class="secondary-button" href=edit_href>"Edit Data"</a>
+                        <a class="brand-secondary-button" href=detail_href>"Kembali ke Detail"</a>
+                        <a class="brand-secondary-button" href=edit_href>"Edit Data"</a>
                         {if has_errors {
                             view! {}.into_any()
                         } else {
                             view! {
-                                <a class="secondary-button" href=download_href>{download_label}</a>
+                                <a class="brand-secondary-button" href=download_href>{download_label}</a>
                             }.into_any()
                         }}
-                        <button class="secondary-button" disabled=print_disabled id="preview-print-button" type="button">"Cetak"</button>
+                        <button class="brand-primary-button" disabled=print_disabled id="preview-print-button" type="button">"Cetak"</button>
                     </div>
                     <p class="toolbarHint">
                         "Pilih ukuran printer yang sama dengan profil aplikasi, gunakan Scale 100%/Actual Size, Margin None, dan matikan Headers and Footers. Jangan gunakan Fit to Page."

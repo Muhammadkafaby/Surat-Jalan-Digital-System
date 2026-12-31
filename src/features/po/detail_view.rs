@@ -94,16 +94,20 @@ pub fn PoDetailPage(
     view! {
         <div class="brand-page po-detail-page">
             <a class="detail-back-link" href="/po">"Kembali ke Data PO"</a>
-            <p class="brand-eyebrow">{format!("{} · Detail Purchase Order", po.company_code)}</p>
-            <h1>{po.po_number.clone()}</h1>
-            <a class="brand-secondary-button" href=format!("/po/{}/edit", po.id)>"Edit PO"</a>
+            <div class="brand-page-header po-detail-header">
+                <div>
+                    <p class="brand-eyebrow">{format!("{} · Detail Purchase Order", po.company_code)}</p>
+                    <h1>{po.po_number.clone()}</h1>
+                </div>
+                <a class="brand-secondary-button" href=format!("/po/{}/edit", po.id)>"Edit PO"</a>
+            </div>
             {layout_view::ErrorAlert(layout_view::ErrorAlertProps { error })}
             <section class="brand-card">
                 <div class="brand-section-heading">
                     <div><h2>"Ringkasan Pencetakan"</h2><p>"Status seluruh Surat Jalan pada PO ini."</p></div>
                     <span class="brand-status-neutral">{stats.status.clone()}</span>
                 </div>
-                <div>
+                <div class="po-summary-grid">
                     <div><span>"Total SJ"</span><strong>{stats.total_count}</strong></div>
                     <div><span>"Sudah Dicetak"</span><strong>{stats.printed_count}</strong><small>{format!("{}%", stats.printed_percentage)}</small></div>
                     <div><span>"Belum Dicetak"</span><strong>{stats.not_printed_count}</strong><small>{format!("{}%", stats.not_printed_percentage)}</small></div>
@@ -119,15 +123,19 @@ pub fn PoDetailPage(
                     <div class="brand-section-heading">
                         <div><h2>{format!("Surat Jalan ({})", dn_count)}</h2><p>"Cari dan kelola Surat Jalan dalam PO ini."</p></div>
                     </div>
-                    <form method="get" action=format!("/po/{}", po.id)>
-                        <label>"Pencarian" <input type="text" name="q" placeholder="Cari cabang, nomor PO, perusahaan, atau kode unik" value=q_val.clone() /></label>
-                        <label>"Status cetak"
-                            <select name="status">
+                    <form class="po-detail-filter" method="get" action=format!("/po/{}", po.id)>
+                        <div class="form-field">
+                            <label for="po-dn-search">"Pencarian"</label>
+                            <input id="po-dn-search" type="text" name="q" placeholder="Cari cabang, nomor PO, perusahaan, atau kode unik" value=q_val.clone() />
+                        </div>
+                        <div class="form-field">
+                            <label for="po-dn-status">"Status cetak"</label>
+                            <select id="po-dn-status" name="status">
                                 <option value="all">"Semua"</option>
                                 <option value="not-printed">"Belum Dicetak"</option>
                                 <option value="printed">"Sudah Dicetak"</option>
                             </select>
-                        </label>
+                        </div>
                         <button type="submit" class="brand-primary-button">"Cari"</button>
                     </form>
                 </div>
@@ -186,7 +194,7 @@ pub fn PoDetailPage(
                     <input type="hidden" name="expectedUpdatedAt" value=po.updated_at_iso.clone() />
                     <div class="form-field">
                         <label for="confirmationPoNumber">{format!("Ketik nomor PO berikut untuk melanjutkan: {}", po_number_label)}</label>
-                        <input id="confirmationPoNumber" name="confirmationPoNumber" type="text" placeholder="Masukkan nomor PO secara persis" autocomplete="off" required />
+                        <input class="input" id="confirmationPoNumber" name="confirmationPoNumber" type="text" placeholder="Masukkan nomor PO secara persis" autocomplete="off" required />
                     </div>
                     <label class="delete-acknowledgment">
                         <input type="checkbox" name="acknowledgment" value="true" />
@@ -194,10 +202,12 @@ pub fn PoDetailPage(
                     </label>
                     <div class="form-field">
                         <label for="deletionReason">"Alasan penghapusan (opsional)"</label>
-                        <input id="deletionReason" name="deletionReason" type="text" />
+                        <input class="input" id="deletionReason" name="deletionReason" type="text" />
                     </div>
-                    <a class="brand-secondary-button" href="/po">"Batal"</a>
-                    <button type="submit" class="brand-danger-button">"Hapus Data PO"</button>
+                    <div class="delete-form-actions">
+                        <a class="brand-secondary-button" href="/po">"Batal"</a>
+                        <button type="submit" class="brand-danger-button">"Hapus Data PO"</button>
+                    </div>
                 </form>
             </section>
         </div>

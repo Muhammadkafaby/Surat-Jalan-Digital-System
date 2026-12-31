@@ -5656,3 +5656,97 @@ a.btn:focus-visible {
     .recycle-tab { flex: 1; justify-content: center; text-align: center; }
   }
 }
+
+/* ---------- Detail PO / preview / error polish ---------- */
+@media screen {
+  .po-detail-page { gap: 18px; }
+  .po-detail-header { align-items: flex-end; gap: 18px; }
+  .po-detail-header > div { min-width: 0; }
+  .po-detail-header h1 { overflow-wrap: anywhere; }
+  .po-detail-header .brand-secondary-button { flex: 0 0 auto; }
+  .brand-section-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  .po-summary-grid { display: grid; gap: 0; border-top: 1px solid var(--border-soft); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .po-summary-grid > div { display: grid; gap: 4px; padding: 16px 20px; border-right: 1px solid var(--border-soft); }
+  .po-summary-grid > div:last-child { border-right: 0; }
+  .po-summary-grid span { color: var(--ink-500); font-size: 0.68rem; font-weight: 760; letter-spacing: 0.08em; text-transform: uppercase; }
+  .po-summary-grid strong { color: var(--ink-950); font-size: 1.45rem; line-height: 1.1; }
+  .po-summary-grid small { color: var(--brand-red-700); font-size: 0.72rem; font-weight: 750; }
+  .po-notes-toolbar { display: flex; align-items: flex-start; justify-content: space-between; gap: 14px; flex-wrap: wrap; padding-bottom: 12px; }
+  .po-detail-filter { display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .po-detail-filter .form-field { min-width: 150px; margin: 0; }
+  .po-detail-filter .form-field:first-child { flex: 1 1 260px; }
+  .po-detail-filter .brand-primary-button { flex: 0 0 auto; }
+  .delete-form { display: grid; gap: 12px; }
+  .delete-form-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+  .delete-acknowledgment { align-items: flex-start; }
+  .delete-acknowledgment input { margin-top: 3px; }
+  .brand-card.po-upload-banner {
+    border-color: rgb(185 15 21 / 14%);
+    background: linear-gradient(120deg, #fff8f8 0%, #ffffff 62%);
+  }
+  .previewHeading { align-items: flex-start; }
+  .previewToolbar { gap: 12px; }
+  .toolbarActions { gap: 8px; }
+  .toolbarActions .brand-secondary-button,
+  .toolbarActions .brand-primary-button { min-height: 40px; font-size: 0.8rem; }
+  .paperControls { gap: 12px; }
+  .paperControl { min-width: 160px; }
+  .paperControl select { border-color: var(--border-medium); border-radius: 10px; background: #fff; font-family: inherit; font-size: 0.86rem; font-weight: 650; padding: 10px 12px; }
+  .paperControl select:focus-visible { outline: 3px solid rgb(210 21 27 / 18%); outline-offset: 1px; border-color: var(--brand-red-700); }
+  .auditPanel { gap: 12px; }
+  .auditPanel > div { border-radius: 12px; background: var(--surface-muted); padding: 10px 12px; }
+  .auditPanel form { margin-top: 4px; }
+  .auditPanel .brand-primary-button { width: 100%; justify-content: center; }
+  .workspace-error { max-width: 640px; padding: 40px 30px; }
+  .workspace-error .empty-icon-tile { margin: 0 auto 4px; }
+  .workspace-error .brand-eyebrow { justify-content: center; }
+  .workspace-error .row { margin-top: 18px; }
+  .workspace-error .row .brand-primary-button,
+  .workspace-error .row .brand-secondary-button { min-height: 40px; }
+}
+
+@media screen and (max-width: 900px) {
+  .po-summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .po-summary-grid > div:nth-child(2n) { border-right: 0; }
+  .po-summary-grid > div:nth-child(-n + 2) { border-bottom: 1px solid var(--border-soft); }
+}
+
+@media screen and (max-width: 640px) {
+  .po-detail-header { align-items: stretch; flex-direction: column; }
+  .po-detail-header .brand-secondary-button { width: 100%; justify-content: center; }
+  .po-summary-grid { grid-template-columns: 1fr; }
+  .po-summary-grid > div { border-right: 0; border-bottom: 1px solid var(--border-soft); }
+  .po-summary-grid > div:last-child { border-bottom: 0; }
+  .po-detail-filter { align-items: stretch; flex-direction: column; }
+  .po-detail-filter .form-field { min-width: 0; }
+  .po-detail-filter .brand-primary-button { width: 100%; justify-content: center; }
+  .delete-form-actions > * { flex: 1 1 auto; justify-content: center; }
+  .paperControl { min-width: 0; width: 100%; }
+}
+
+@media screen {
+  .po-detail-filter input,
+  .po-detail-filter select {
+    width: 100%;
+    min-height: 44px;
+    border: 1px solid var(--border-medium);
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink-900);
+    font-family: inherit;
+    font-size: 0.86rem;
+    font-weight: 600;
+    padding: 0 12px;
+  }
+  .po-detail-filter select { padding-right: 32px; }
+  .po-detail-filter input:focus-visible,
+  .po-detail-filter select:focus-visible {
+    outline: 3px solid rgb(210 21 27 / 18%);
+    outline-offset: 1px;
+    border-color: var(--brand-red-700);
+  }
+}
+
+@media screen {
+  .paperSettingsHeading > .brand-secondary-button { min-height: 40px; font-size: 0.8rem; }
+}

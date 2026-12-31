@@ -14,10 +14,10 @@ use crate::state::AppState;
 const CSS: &str = r#"
 :root { color-scheme: light; }
 body { margin: 0; font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: #f4f5f6; color: #18181b; }
-.error-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; }
-.workspace-error { width: min(100%, 560px); text-align: center; }
-.workspace-error .empty-icon-tile { margin: 0 auto 18px; }
-.workspace-error h1 { margin: 8px 0 0; font-size: 1.7rem; letter-spacing: -0.02em; }
+.error-wrap { min-height: 100vh; display: grid; place-items: center; padding: 24px; box-sizing: border-box; background: var(--surface-muted); }
+.workspace-error { width: min(100%, 640px); text-align: center; }
+.workspace-error .empty-icon-tile { margin: 0 auto 4px; }
+.workspace-error h1 { margin: 8px 0 0; font-family: Inter, ui-sans-serif, system-ui, sans-serif; font-size: 1.7rem; letter-spacing: -0.02em; }
 .workspace-error p { color: #767a82; line-height: 1.6; }
 .workspace-error .row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 22px; }
 button { cursor: pointer; }
