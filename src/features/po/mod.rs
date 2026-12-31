@@ -591,7 +591,7 @@ pub async fn edit_action(
         } else {
             sqlx::query(
                 r#"UPDATE "DeliveryNote" SET "printStatus"='NOT_PRINTED',"updatedAt"=now()
-                   WHERE "purchaseOrderId"=$2"#,
+                   WHERE "purchaseOrderId"=$1"#,
             )
             .bind(&id)
             .execute(&mut *tx)
