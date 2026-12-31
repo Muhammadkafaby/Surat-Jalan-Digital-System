@@ -132,17 +132,16 @@ async fn preview_page(
     let (nav_items, breadcrumbs) =
         crate::features::layout::workspace_context(&user, &format!("/surat-jalan/{id}/preview"));
     let Some(preview) = load_delivery_note_for_preview(&state.pool, &id).await? else {
-        return Err(AppError::NotFound("Tidak ditemukan.".into()));
+        return Ok(crate::features::fallback::html_not_found());
     };
     let paper = match query.get("paper") {
         None => PaperSizeId::HalfFolio,
-        Some(s) => PaperSizeId::parse(s)
-            .ok_or_else(|| AppError::NotFound("Tidak ditemukan.".into()))?,
+        Some(s) => PaperSizeId::parse(s).ok_or_else(crate::features::fallback::html_not_found_err)?,
     };
     let orientation = match query.get("orientation") {
         None => PaperOrientation::Landscape,
         Some(s) => PaperOrientation::parse(s)
-            .ok_or_else(|| AppError::NotFound("Tidak ditemukan.".into()))?,
+            .ok_or_else(crate::features::fallback::html_not_found_err)?,
     };
     let width = parse_num(&query, "width").unwrap_or(250.0);
     let height = parse_num(&query, "height").unwrap_or(180.0);

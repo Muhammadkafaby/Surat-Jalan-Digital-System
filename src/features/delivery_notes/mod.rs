@@ -290,12 +290,12 @@ pub async fn detail_page(
     };
     let dn = match load_dn(&state.pool, &id).await? {
         Some(d) => d,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let po = crate::features::po::load_active_po(&state.pool, &dn.purchase_order_id).await?;
     let po = match po {
         Some(p) => p,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let items = load_dn_items(&state.pool, &id).await?;
     let _has_downloaded = has_pdf_export(&state.pool, &id).await?;
@@ -359,12 +359,12 @@ pub async fn edit_page(
     };
     let dn = match load_dn(&state.pool, &id).await? {
         Some(d) => d,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let po = crate::features::po::load_active_po(&state.pool, &dn.purchase_order_id).await?;
     let po = match po {
         Some(p) => p,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let items = load_dn_items(&state.pool, &id).await?;
     let item_views: Vec<edit_view::DnEditItem> = items
@@ -1235,12 +1235,12 @@ pub async fn preview_page(
     };
     let dn = match load_dn(&state.pool, &id).await? {
         Some(d) => d,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let po = crate::features::po::load_active_po(&state.pool, &dn.purchase_order_id).await?;
     let po = match po {
         Some(p) => p,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let items = load_dn_items(&state.pool, &id).await?;
     let has_downloaded = has_pdf_export(&state.pool, &id).await?;

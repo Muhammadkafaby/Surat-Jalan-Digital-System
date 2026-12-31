@@ -15,6 +15,8 @@ pub enum AppError {
     Forbidden,
     #[error("{0}")]
     NotFound(String),
+    #[error("Not Found")]
+    NotFoundPage,
     #[error("{0}")]
     BadRequest(String),
     #[error("{0}")]
@@ -52,6 +54,7 @@ impl IntoResponse for AppError {
                 .into_response(),
             AppError::Forbidden => StatusCode::FORBIDDEN.into_response(),
             AppError::NotFound(message) => (StatusCode::NOT_FOUND, message).into_response(),
+            AppError::NotFoundPage => crate::features::fallback::html_not_found(),
             AppError::BadRequest(message) => (StatusCode::BAD_REQUEST, message).into_response(),
             AppError::Sqlx(err) => {
                 tracing::error!(%err, "database error");

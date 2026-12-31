@@ -128,8 +128,6 @@ async function handleNavigate(request) {
   } catch (err) {
     const exact = await cache.match(request);
     if (exact) return exact;
-    const ignoreSearch = await cache.match(request, { ignoreSearch: true });
-    if (ignoreSearch) return ignoreSearch;
     if (url.pathname === '/login') {
       const shell = await caches.open(SHELL_CACHE);
       const login = await shell.match('/login', { ignoreSearch: true });

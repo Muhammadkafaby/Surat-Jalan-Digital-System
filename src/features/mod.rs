@@ -1,5 +1,6 @@
 // Feature modules are registered here. Each owns its routes and services.
 pub mod delivery_notes;
+pub mod fallback;
 pub mod pdf;
 pub mod po;
 // Each feature exposes `router() -> axum::Router<AppState>`; merged below.
@@ -28,6 +29,7 @@ pub fn router() -> axum::Router<crate::state::AppState> {
         .merge(audit::router())
         .merge(recycle_bin::router())
         .merge(offline::router())
+        .fallback(fallback::not_found)
 }
 
 #[cfg(test)]

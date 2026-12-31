@@ -307,7 +307,7 @@ pub async fn detail_page(
     };
     let po = match load_active_po(&state.pool, &id).await? {
         Some(p) => p,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let row = PoListRow {
         id: po.id.clone(),
@@ -425,7 +425,7 @@ pub async fn edit_page(
     };
     let po = match load_active_po(&state.pool, &id).await? {
         Some(p) => p,
-        None => return Err(AppError::NotFound("Not Found".to_string())),
+        None => return Ok(crate::features::fallback::html_not_found()),
     };
     let dn_count: i64 = sqlx::query_scalar(
         r#"SELECT COUNT(*) FROM "DeliveryNote" WHERE "purchaseOrderId" = $1 AND "deletedAt" IS NULL"#,
