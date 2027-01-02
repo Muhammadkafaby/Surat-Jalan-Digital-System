@@ -95,9 +95,12 @@ pub fn PoDetailPage(
         <div class="brand-page po-detail-page">
             <a class="detail-back-link" href="/po">"Kembali ke Data PO"</a>
             <div class="brand-page-header po-detail-header">
-                <div>
-                    <p class="brand-eyebrow">{format!("{} · Detail Purchase Order", po.company_code)}</p>
-                    <h1>{po.po_number.clone()}</h1>
+                <div class="po-detail-title">
+                    <span class="po-detail-title-icon" aria-hidden="true">"PO"</span>
+                    <div>
+                        <p class="brand-eyebrow">{format!("{} · Detail Purchase Order", po.company_code)}</p>
+                        <h1>{po.po_number.clone()}</h1>
+                    </div>
                 </div>
                 <a class="brand-secondary-button" href=format!("/po/{}/edit", po.id)>"Edit PO"</a>
             </div>
@@ -108,14 +111,19 @@ pub fn PoDetailPage(
                     <span class="brand-status-neutral">{stats.status.clone()}</span>
                 </div>
                 <div class="po-summary-grid">
-                    <div><span>"Total SJ"</span><strong>{stats.total_count}</strong></div>
-                    <div><span>"Sudah Dicetak"</span><strong>{stats.printed_count}</strong><small>{format!("{}%", stats.printed_percentage)}</small></div>
-                    <div><span>"Belum Dicetak"</span><strong>{stats.not_printed_count}</strong><small>{format!("{}%", stats.not_printed_percentage)}</small></div>
-                    <div><span>"Total Item"</span><strong>{stats.total_item_count}</strong></div>
+                    <div class="po-stat" data-tone="neutral"><span class="po-stat-icon" aria-hidden="true">"SJ"</span><span class="po-stat-label">"Total SJ"</span><strong>{stats.total_count}</strong></div>
+                    <div class="po-stat" data-tone="success"><span class="po-stat-icon" aria-hidden="true">"✓"</span><span class="po-stat-label">"Sudah Dicetak"</span><strong>{stats.printed_count}</strong><small>{format!("{}% dari total", stats.printed_percentage)}</small></div>
+                    <div class="po-stat" data-tone="warning"><span class="po-stat-icon" aria-hidden="true">"!"</span><span class="po-stat-label">"Belum Dicetak"</span><strong>{stats.not_printed_count}</strong><small>{format!("{}% dari total", stats.not_printed_percentage)}</small></div>
+                    <div class="po-stat" data-tone="neutral"><span class="po-stat-icon" aria-hidden="true">"IT"</span><span class="po-stat-label">"Total Item"</span><strong>{stats.total_item_count}</strong></div>
                 </div>
                 <div class="po-summary-progress">
-                    <span>"Progres Keseluruhan"</span><strong>{format!("{}%", stats.printed_percentage)}</strong>
-                    <div class="brand-progress" role="progressbar" aria-valuenow=stats.printed_percentage.clone() aria-valuemin="0" aria-valuemax="100"></div>
+                    <div class="po-summary-progress-head"><span>"Progres Keseluruhan"</span><strong>{format!("{}%", stats.printed_percentage)}</strong></div>
+                    <div class="po-summary-progress-track">
+                    <div class="brand-progress" role="progressbar" aria-valuenow=stats.printed_percentage.clone() aria-valuemin="0" aria-valuemax="100">
+                        <div class="brand-progress-fill" style=format!("width: {}%", stats.printed_percentage) />
+                    </div>
+                    </div>
+                    <div class="po-summary-progress-legend"><span>"Tercetak"</span><span>{format!("{} dari {} SJ", stats.printed_count, stats.total_count)}</span></div>
                 </div>
             </section>
             <section class="brand-card po-notes-card">
@@ -124,11 +132,11 @@ pub fn PoDetailPage(
                         <div><h2>{format!("Surat Jalan ({})", dn_count)}</h2><p>"Cari dan kelola Surat Jalan dalam PO ini."</p></div>
                     </div>
                     <form class="po-detail-filter" method="get" action=format!("/po/{}", po.id)>
-                        <div class="form-field">
+                        <div class="form-field po-filter-search">
                             <label for="po-dn-search">"Pencarian"</label>
                             <input id="po-dn-search" type="text" name="q" placeholder="Cari cabang, nomor PO, perusahaan, atau kode unik" value=q_val.clone() />
                         </div>
-                        <div class="form-field">
+                        <div class="form-field po-filter-status">
                             <label for="po-dn-status">"Status cetak"</label>
                             <select id="po-dn-status" name="status">
                                 <option value="all">"Semua"</option>
@@ -136,7 +144,7 @@ pub fn PoDetailPage(
                                 <option value="printed">"Sudah Dicetak"</option>
                             </select>
                         </div>
-                        <button type="submit" class="brand-primary-button">"Cari"</button>
+                        <button type="submit" class="brand-primary-button po-filter-submit">"Cari"</button>
                     </form>
                 </div>
                 {if has_dns {
@@ -149,12 +157,14 @@ pub fn PoDetailPage(
                                         <tr>
                                             <td>{dn.unique_code.clone()}</td>
                                             <td>{dash_or(&dn.document_number, "-")}</td>
-                                            <td>{dn.branch_name.clone()}<div>{format!("{} barang", dn.item_count)}</div></td>
+                                            <td><span class="dn-branch">{dn.branch_name.clone()}</span><span class="dn-branch-meta">{format!("{} barang", dn.item_count)}</span></td>
                                             <td><span class=dn.print_status_class.clone()>{dn.print_status_label.clone()}</span></td>
-                                            <td>{dn.updated_at_label.clone()}</td>
+                                            <td class="dn-updated">{dn.updated_at_label.clone()}</td>
                                             <td>
-                                                <a class="brand-secondary-button" href=format!("/surat-jalan/{}/preview", dn.id)>"Preview"</a>
-                                                <a class="brand-secondary-button" href=format!("/surat-jalan/{}", dn.id)>"Buka"</a>
+                                                <div class="po-row-actions">
+                                                    <a class="po-icon-action" href=format!("/surat-jalan/{}/preview", dn.id) title="Preview" aria-label="Preview Surat Jalan">"Lihat"</a>
+                                                    <a class="po-icon-action po-icon-action-primary" href=format!("/surat-jalan/{}", dn.id) title="Buka" aria-label="Buka Surat Jalan">"Buka"</a>
+                                                </div>
                                             </td>
                                         </tr>
                                     }).collect_view()}
@@ -176,19 +186,24 @@ pub fn PoDetailPage(
                         {if has_prev {
                             view! { <a class="brand-secondary-button" href=prev_href>"Sebelumnya"</a> }.into_any()
                         } else {
-                            view! { <span class="brand-secondary-button">"Sebelumnya"</span> }.into_any()
+                            view! { <span class="brand-secondary-button is-disabled" aria-disabled="true">"Sebelumnya"</span> }.into_any()
                         }}
                         {if has_next {
                             view! { <a class="brand-secondary-button" href=next_href>"Selanjutnya"</a> }.into_any()
                         } else {
-                            view! { <span class="brand-secondary-button">"Selanjutnya"</span> }.into_any()
+                            view! { <span class="brand-secondary-button is-disabled" aria-disabled="true">"Selanjutnya"</span> }.into_any()
                         }}
                     </div>
                 </nav>
             </section>
-            <section class="brand-card">
-                <h2>"Hapus Data PO"</h2>
-                <p>"Tindakan permanen. Hapus seluruh data PO, surat jalan, dan barang di dalamnya."</p>
+            <section class="brand-card po-danger-zone">
+                <div class="po-danger-head">
+                    <span class="po-danger-icon" aria-hidden="true">"!"</span>
+                    <div>
+                        <h2>"Hapus Data PO"</h2>
+                        <p>"Tindakan permanen. Hapus seluruh data PO, surat jalan, dan barang di dalamnya."</p>
+                    </div>
+                </div>
                 <form method="post" action="/po/delete" class="delete-form">
                     <input type="hidden" name="id" value=po_id.clone() />
                     <input type="hidden" name="expectedUpdatedAt" value=po.updated_at_iso.clone() />
